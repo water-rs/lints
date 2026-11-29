@@ -59,6 +59,7 @@ jobs:
         with:
           profile: desktop
           runtime-fonts: "false"
+          extra: libclang
       - uses: taiki-e/cache-cargo-install-action@v2
         with:
           tool: dylint-link
@@ -93,6 +94,7 @@ jobs:
         with:
           profile: desktop
           runtime-fonts: "false"
+          extra: libclang
       - uses: taiki-e/cache-cargo-install-action@v2
         with:
           tool: dylint-link
