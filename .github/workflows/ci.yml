@@ -55,7 +55,11 @@ jobs:
       # graph turns on the framework's default features; on Linux those build
       # scripts (`khronos-egl` first) need the same native libraries a
       # framework build does.
-      - run: sudo apt-get update && sudo apt-get install -y nasm libasound2-dev libva-dev libfontconfig1-dev libgbm-dev libegl-dev libxcb1-dev libudev-dev libpipewire-0.3-dev
+      - uses: water-rs/.github/.github/actions/setup-linux-deps@main
+        with:
+          profile: desktop
+          runtime-fonts: "false"
+          extra: libclang
       - uses: taiki-e/cache-cargo-install-action@v2
         with:
           tool: dylint-link
@@ -86,7 +90,11 @@ jobs:
       # graph turns on the framework's default features; on Linux those build
       # scripts (`khronos-egl` first) need the same native libraries a
       # framework build does.
-      - run: sudo apt-get update && sudo apt-get install -y nasm libasound2-dev libva-dev libfontconfig1-dev libgbm-dev libegl-dev libxcb1-dev libudev-dev libpipewire-0.3-dev
+      - uses: water-rs/.github/.github/actions/setup-linux-deps@main
+        with:
+          profile: desktop
+          runtime-fonts: "false"
+          extra: libclang
       - uses: taiki-e/cache-cargo-install-action@v2
         with:
           tool: dylint-link
