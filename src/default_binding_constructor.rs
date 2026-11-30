@@ -12,7 +12,7 @@ use rustc_middle::ty::GenericParamDefKind;
 use rustc_span::symbol::Symbol;
 use rustc_span::{Span, sym};
 
-use crate::binding::{binding_annotation, binding_name, dedicated_ctor, generic_ctor_call};
+use crate::binding::{binding_annotation, binding_name, generic_ctor_call};
 use crate::diagnostics::span_lint_and_then;
 use crate::imports::{Bare, bare_status};
 
@@ -250,11 +250,8 @@ impl<'tcx> LateLintPass<'tcx> for DefaultBindingConstructor {
         let Some(call) = generic_ctor_call(cx, expr) else {
             return;
         };
-        // `binding(0)`/`binding(false)` are `typed_binding_constructor`'s; the
-        // seed must be a default of `T` itself, not another `Into<T>` type's.
-        if dedicated_ctor(call.value_ty).is_some()
-            || cx.typeck_results().expr_ty(call.arg) != call.value_ty
-        {
+        // The seed must be a default of `T` itself, not another `Into<T>` type's.
+        if cx.typeck_results().expr_ty(call.arg) != call.value_ty {
             return;
         }
         let Some(arg_text) = default_seed(cx, call.arg) else {

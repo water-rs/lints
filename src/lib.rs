@@ -100,7 +100,6 @@ macro_rules! declare_waterui_lint {
 }
 
 mod anyview;
-mod anyview_new_in_free_fn;
 mod applicability;
 mod binding;
 mod binding_parameter_by_value;
@@ -176,7 +175,6 @@ mod task_handle_dropped;
 mod text_key;
 mod thread_sleep;
 mod thread_sleep_in_test;
-mod typed_binding_constructor;
 mod unwrap_in_signal_map;
 mod verbatim_text_literal;
 mod watch;
@@ -185,7 +183,6 @@ mod watch_ignores_value;
 mod watch_over_collection;
 
 const LINTS: &[&LintInfo] = &[
-    &anyview_new_in_free_fn::LINT_INFO,
     &binding_parameter_by_value::LINT_INFO,
     &blocking_in_ui_context::LINT_INFO,
     &blocking_in_ui_context::thread_sleep::LINT_INFO,
@@ -245,7 +242,6 @@ const LINTS: &[&LintInfo] = &[
     &tappable_without_role::LINT_INFO,
     &task_handle_dropped::LINT_INFO,
     &thread_sleep_in_test::LINT_INFO,
-    &typed_binding_constructor::LINT_INFO,
     &unwrap_in_signal_map::LINT_INFO,
     &verbatim_text_literal::LINT_INFO,
     &watch_for_reactive_value::LINT_INFO,
@@ -262,9 +258,6 @@ pub fn register_lints(sess: &rustc_session::Session, lint_store: &mut LintStore)
     dylint_linting::init_config(sess);
 
     lint_store.register_lints(&LINTS.iter().map(|info| info.lint).collect::<Vec<_>>());
-    lint_store.register_late_lint_pass(Box::new(|_| {
-        Box::new(anyview_new_in_free_fn::AnyviewNewInFreeFn)
-    }));
     lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(binding_parameter_by_value::BindingParameterByValue::default())
     }));
@@ -441,9 +434,6 @@ pub fn register_lints(sess: &rustc_session::Session, lint_store: &mut LintStore)
     }));
     lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(thread_sleep_in_test::ThreadSleepInTest::default())
-    }));
-    lint_store.register_late_lint_pass(Box::new(|_| {
-        Box::new(typed_binding_constructor::TypedBindingConstructor)
     }));
     lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(unwrap_in_signal_map::UnwrapInSignalMap::default())

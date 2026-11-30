@@ -203,30 +203,5 @@ LL -     let _mac_seed = Binding::container(def_string!());
 LL +     let _mac_seed = Binding::default();
    |
 
-warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:86:31
-   |
-LL |     let _zero: Binding<i32> = binding(0);
-   |                               ^^^^^^^^^^
-   |
-   = note: `#[warn(typed_binding_constructor)]` on by default
-help: use `Binding::i32`
-   |
-LL -     let _zero: Binding<i32> = binding(0);
-LL +     let _zero = Binding::i32(0);
-   |
-
-warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:88:32
-   |
-LL |     let _flag: Binding<bool> = binding(false);
-   |                                ^^^^^^^^^^^^^^
-   |
-help: use `Binding::bool`
-   |
-LL -     let _flag: Binding<bool> = binding(false);
-LL +     let _flag = Binding::bool(false);
-   |
-
-warning: 19 warnings emitted
+warning: 17 warnings emitted
 

@@ -28,10 +28,6 @@ waterui = { version = "0.4.1", default-features = false, features = ["media", "g
 waterui-testing = "0.4.1"
 
 [[example]]
-name = "anyview_new_in_free_fn"
-path = "ui/anyview_new_in_free_fn/main.rs"
-
-[[example]]
 name = "binding_parameter_by_value"
 path = "ui/binding_parameter_by_value/main.rs"
 
@@ -250,10 +246,6 @@ path = "ui/task_handle_dropped/main.rs"
 [[example]]
 name = "thread_sleep_in_test"
 path = "ui/thread_sleep_in_test/main.rs"
-
-[[example]]
-name = "typed_binding_constructor"
-path = "ui/typed_binding_constructor/main.rs"
 
 [[example]]
 name = "unwrap_in_signal_map"
