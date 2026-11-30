@@ -3,8 +3,8 @@ use std::cell::OnceCell;
 use clippy_utils::paths::{PathNS, lookup_path_str};
 use clippy_utils::source::{snippet_indent, snippet_opt};
 use clippy_utils::ty::{implements_trait, ty_from_hir_ty};
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::Applicability;
-use rustc_hir::attrs::AttributeKind;
 use rustc_hir::def::{DefKind, Namespace, Res};
 use rustc_hir::def_id::{DefId, LocalDefId};
 use rustc_hir::intravisit::{self, FnKind, Visitor};
@@ -13,9 +13,9 @@ use rustc_hir::{
     Mutability, Node, Param, Pat, PatKind, QPath, Ty, TyKind,
 };
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::hir::nested_filter::OnlyBodies;
 use rustc_middle::ty::{self, GenericParamDefKind, TyCtxt, TypeVisitableExt};
-use rustc_session::impl_lint_pass;
 use rustc_span::symbol::Symbol;
 use rustc_span::{Ident, Span};
 
@@ -273,10 +273,8 @@ impl NeedlessStateWrapper {
             .hir_attrs(hir_id)
             .iter()
             .filter_map(|attr| match attr {
-                rustc_hir::Attribute::Unparsed(item) => Some(item.span.lo()),
-                rustc_hir::Attribute::Parsed(AttributeKind::DocComment { span, .. }) => {
-                    Some(span.lo())
-                }
+                Attribute::Tool(item) | Attribute::DeriveHelper(item) => Some(item.span.lo()),
+                Attribute::Parsed(AttributeKind::DocComment { span, .. }) => Some(span.lo()),
                 _ => None,
             });
         let head = item.span.with_lo(

@@ -1,13 +1,13 @@
 use std::ops::ControlFlow;
 
-use clippy_utils::ty::all_predicates_of;
+use clippy_utils::ty::all_clauses_of;
 use rustc_data_structures::fx::FxHashMap;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::def_id::DefId;
 use rustc_hir::{Closure, Expr, ExprKind};
 use rustc_lint::LateContext;
 use rustc_middle::ty::{
-    AssocContainer, ClauseKind, EarlyBinder, GenericArg, GenericArgsRef, PredicatePolarity, Ty,
+    AssocContainer, ClauseKind, ClausePolarity, EarlyBinder, GenericArg, GenericArgsRef, Ty,
     TyCtxt, TyKind, TypeSuperVisitable, TypeVisitable, TypeVisitor, TypeckResults,
 };
 
@@ -154,11 +154,11 @@ fn param_bounds<'tcx>(
     bounds_tables: Option<&[&[&[&'static str]]]>,
 ) -> FxHashMap<u32, Vec<BoundTarget<'tcx>>> {
     let mut bounds: FxHashMap<u32, Vec<BoundTarget<'tcx>>> = FxHashMap::default();
-    for &(clause, _) in all_predicates_of(cx.tcx, callee) {
+    for &(clause, _) in all_clauses_of(cx.tcx, callee) {
         let ClauseKind::Trait(pred) = clause.kind().skip_binder() else {
             continue;
         };
-        if pred.polarity != PredicatePolarity::Positive
+        if pred.polarity != ClausePolarity::Positive
             || bounds_tables.is_some_and(|tables| {
                 !tables
                     .iter()
@@ -171,7 +171,7 @@ fn param_bounds<'tcx>(
         let TyKind::Param(param) = *pred.trait_ref.self_ty().kind() else {
             continue;
         };
-        let instantiated = EarlyBinder::bind(clause).instantiate(cx.tcx, substs);
+        let instantiated = EarlyBinder::bind(cx.tcx, clause).instantiate(cx.tcx, substs);
         let ClauseKind::Trait(inst_pred) = instantiated.kind().skip_norm_wip().skip_binder() else {
             continue;
         };

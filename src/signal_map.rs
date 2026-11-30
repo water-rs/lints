@@ -190,7 +190,7 @@ fn flatten_pat(pat: &Pat<'_>, slots: &mut Vec<Option<HirId>>, names: &mut Vec<Op
                 flatten_pat(sub, slots, names);
             }
         }
-        PatKind::Ref(inner, _, _) | PatKind::Box(inner) | PatKind::Deref(inner) => {
+        PatKind::Ref(inner, _, _) | PatKind::Deref(inner) => {
             flatten_pat(inner, slots, names);
         }
         PatKind::Or([first, ..]) => flatten_pat(first, slots, names),

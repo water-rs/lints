@@ -8,19 +8,19 @@ use clippy_utils::source::{snippet_indent, snippet_opt};
 use clippy_utils::ty::implements_trait;
 use std::sync::Arc;
 
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_errors::Applicability;
-use rustc_hir::attrs::AttributeKind;
 use rustc_hir::def::{Namespace, Res};
 use rustc_hir::def_id::DefId;
 use rustc_hir::{
-    Attribute, Body, Expr, ExprKind, FieldDef, HirId, ImplItemImplKind, ImplItemKind, Item,
-    ItemKind, Node, Pat, PatKind, QPath,
+    Body, Expr, ExprKind, FieldDef, HirId, ImplItemImplKind, ImplItemKind, Item, ItemKind, Node,
+    Pat, PatKind, QPath,
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{
     ConstKind, GenericArgKind, GenericArgsRef, RegionKind, Ty, TyKind, TypeckResults,
 };
-use rustc_session::declare_lint_pass;
 use rustc_span::source_map::SourceMap;
 use rustc_span::symbol::Symbol;
 use rustc_span::{BytePos, Pos, Span};
@@ -289,7 +289,7 @@ fn identity_args(args: GenericArgsRef<'_>) -> bool {
 /// retrievable span.
 fn attr_span(attr: &Attribute) -> Option<Span> {
     match attr {
-        Attribute::Unparsed(item) => Some(item.span),
+        Attribute::Tool(item) | Attribute::DeriveHelper(item) => Some(item.span),
         Attribute::Parsed(
             AttributeKind::DocComment { span, .. } | AttributeKind::Deprecated { span, .. },
         ) => Some(*span),

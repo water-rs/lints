@@ -5,8 +5,8 @@ use rustc_errors::Applicability;
 use rustc_hir::def::{DefKind, Namespace, Res};
 use rustc_hir::{Expr, ExprKind, HirId, ItemKind, Node};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::TyCtxt;
-use rustc_session::declare_lint_pass;
 use rustc_span::Symbol;
 
 use crate::anyview::{ANYVIEW_EXT, ANYVIEW_NEW, is_anyview};

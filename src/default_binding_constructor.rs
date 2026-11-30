@@ -1,13 +1,14 @@
 use clippy_utils::res::{MaybeDef, MaybeQPath};
 use clippy_utils::source::snippet_opt;
 use clippy_utils::ty::implements_trait;
+use rustc_attr_ir::lang_items::LangItem;
 use rustc_errors::Applicability;
 use rustc_hir::def::{DefKind, Namespace, Res};
 use rustc_hir::def_id::DefId;
-use rustc_hir::{Expr, ExprKind, GenericArg, GenericArgs, LangItem, QPath, Ty};
+use rustc_hir::{Expr, ExprKind, GenericArg, GenericArgs, QPath, Ty};
 use rustc_lint::{LateContext, LateLintPass, LintContext};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::GenericParamDefKind;
-use rustc_session::declare_lint_pass;
 use rustc_span::symbol::Symbol;
 use rustc_span::{Span, sym};
 
@@ -168,7 +169,7 @@ fn ty_text(cx: &LateContext<'_>, ty: &Ty<'_>) -> Option<String> {
         .iter()
         .filter(|param| match param.kind {
             GenericParamDefKind::Type { has_default, .. }
-            | GenericParamDefKind::Const { has_default } => !has_default,
+            | GenericParamDefKind::Const { has_default, .. } => !has_default,
             GenericParamDefKind::Lifetime => false,
         })
         .count();

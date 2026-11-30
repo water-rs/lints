@@ -11,8 +11,8 @@ use rustc_data_structures::fx::FxHashMap;
 use rustc_hir::def_id::{DefId, LocalDefId};
 use rustc_hir::{Body, Expr, ExprKind, HirId, Pat};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::TypeckResults;
-use rustc_session::impl_lint_pass;
 
 use crate::anyview::peel;
 use crate::carriers::CLONE;
@@ -148,7 +148,7 @@ fn panic_calls<'hir>(
     bindings: &mut Vec<HirId>,
 ) -> Vec<(&'hir Expr<'hir>, &'static str)> {
     let mut calls = Vec::new();
-    for_each_expr(cx, body.value, |expr| -> ControlFlow<(), Descend> {
+    for_each_expr(cx.tcx, body.value, |expr| -> ControlFlow<(), Descend> {
         let ExprKind::MethodCall(_, receiver, args, _) = expr.kind else {
             return ControlFlow::Continue(Descend::Yes);
         };

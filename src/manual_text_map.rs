@@ -14,8 +14,8 @@ use rustc_hir::def_id::DefId;
 use rustc_hir::intravisit::{self, Visitor};
 use rustc_hir::{Block, Expr, ExprKind, HirId, LetStmt, Node, Pat, PatKind, QPath};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::{TypeVisitableExt, TypeckResults};
-use rustc_session::impl_lint_pass;
 use rustc_span::symbol::Symbol;
 use rustc_span::{ExpnKind, MacroKind, Span, sym};
 use std::cell::OnceCell;
@@ -359,7 +359,7 @@ struct LocalUses {
 }
 
 impl<'tcx> Visitor<'tcx> for LocalUses {
-    type NestedFilter = intravisit::nested_filter::None;
+    type NestedFilter = intravisit::IgnoreNested;
 
     fn visit_expr(&mut self, expr: &'tcx Expr<'tcx>) {
         match expr.kind {

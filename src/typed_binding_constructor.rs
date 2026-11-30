@@ -3,8 +3,8 @@ use rustc_ast::{LitFloatType, LitIntType, LitKind};
 use rustc_errors::Applicability;
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass, LintContext};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::Ty;
-use rustc_session::declare_lint_pass;
 use rustc_span::Span;
 
 use crate::binding::{binding_annotation, binding_name, dedicated_ctor, generic_ctor_call};

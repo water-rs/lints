@@ -120,8 +120,8 @@ LL |         let _ = text("r").foreground(Color::srgb_f32(0.5, 0.5, 0.5));
    |
 help: import `waterui::color::Srgb` and pass the colorspace value
    |
+LL ~     use waterui::color::Srgb;
 LL ~     use waterui::prelude::{Color, ViewExt, text};
-LL +     use waterui::color::Srgb;
 LL |
 LL |     pub fn f() {
 LL |         // Fires: `Srgb` is not in scope — the suggestion imports it.

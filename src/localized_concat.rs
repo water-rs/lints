@@ -5,8 +5,8 @@ use clippy_utils::get_parent_expr;
 use clippy_utils::macros::root_macro_call_first_node;
 use rustc_hir::{BinOpKind, Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{Ty, TyKind, TypeckResults};
-use rustc_session::declare_lint_pass;
 
 use crate::carriers::{CLONE, INTO, TO_OWNED};
 use crate::def_path::def_path_eq;

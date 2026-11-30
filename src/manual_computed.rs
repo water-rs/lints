@@ -7,8 +7,8 @@ use clippy_utils::sugg::Sugg;
 use rustc_errors::Applicability;
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::TypeckResults;
-use rustc_session::declare_lint_pass;
 
 use crate::carriers::{CLONE, FROM, INTO};
 use crate::computed::{COMPUTED_NEW, INTO_COMPUTED, erases_signal};

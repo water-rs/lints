@@ -3,7 +3,7 @@ use clippy_utils::source::snippet_opt;
 use clippy_utils::usage::local_used_in;
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::declare_lint_pass;
+use rustc_lint_defs::declare_lint_pass;
 use rustc_span::Symbol;
 
 use crate::binding::BINDING_SET;

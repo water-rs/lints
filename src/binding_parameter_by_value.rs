@@ -10,10 +10,10 @@ use rustc_hir::{
     PatKind, QPath, StructTailExpr, TraitItemKind,
 };
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::hir::nested_filter::OnlyBodies;
 use rustc_middle::ty::adjustment::{Adjust, AutoBorrow};
 use rustc_middle::ty::{self, TyCtxt, TyKind, TypeckResults};
-use rustc_session::impl_lint_pass;
 use rustc_span::Span;
 use rustc_span::edition::Edition;
 

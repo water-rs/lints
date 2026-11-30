@@ -1,7 +1,7 @@
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::Ty;
-use rustc_session::declare_lint_pass;
 
 use crate::carriers::is_call_to;
 use crate::def_path::def_path_eq;

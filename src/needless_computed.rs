@@ -9,11 +9,11 @@ use rustc_errors::Applicability;
 use rustc_hir::def_id::DefId;
 use rustc_hir::{Expr, ExprKind, HirId, Mutability, Node, Pat, UnOp};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{
     self, AssocContainer, Ty, TyCtxt, TyKind, TypeSuperVisitable, TypeVisitable, TypeVisitableExt,
     TypeVisitor, TypeckResults,
 };
-use rustc_session::declare_lint_pass;
 use std::ops::ControlFlow;
 
 use crate::applicability::comment_guard;
@@ -329,12 +329,14 @@ impl<'tcx> TypeVisitor<TyCtxt<'tcx>> for ReceiverMention<'_, 'tcx> {
         if t == self.self_ty {
             return ControlFlow::Break(());
         }
-        if let TyKind::Alias(alias) = t.kind()
+        if let TyKind::Alias(_, alias) = t.kind()
             && alias.self_ty() == self.self_ty
         {
-            return if matches!(alias.kind, ty::AliasTyKind::Projection { .. })
-                && def_path_eq(self.cx, alias.kind.def_id(), SIGNAL_OUTPUT)
-            {
+            return if matches!(
+                alias.kind,
+                ty::AliasTyKind::Projection { def_id }
+                    if def_path_eq(self.cx, def_id, SIGNAL_OUTPUT)
+            ) {
                 ControlFlow::Continue(())
             } else {
                 ControlFlow::Break(())
@@ -396,7 +398,7 @@ fn binding_uses_ok<'tcx>(cx: &LateContext<'tcx>, binding: HirId) -> bool {
     let owner = cx.tcx.hir_enclosing_body_owner(binding);
     let body = cx.tcx.hir_body_owned_by(owner);
     let mut uses = Vec::new();
-    for_each_expr(cx, body.value, |expr| {
+    for_each_expr(cx.tcx, body.value, |expr| {
         if expr.res_local_id() == Some(binding) {
             uses.push(expr);
         }

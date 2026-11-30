@@ -5,7 +5,7 @@ use rustc_errors::Applicability;
 use rustc_hir::def::{Namespace, Res};
 use rustc_hir::{Expr, ExprKind, HirId, Node, QPath};
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::impl_lint_pass;
+use rustc_lint_defs::impl_lint_pass;
 use rustc_span::symbol::Symbol;
 
 use crate::anyview::peel;

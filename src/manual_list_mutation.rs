@@ -7,8 +7,8 @@ use clippy_utils::visitors::{Descend, for_each_expr, is_local_used};
 use rustc_errors::Applicability;
 use rustc_hir::{Block, BlockCheckMode, Expr, ExprKind, HirId, Node, PatKind, Stmt, StmtKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::TypeckResults;
-use rustc_session::declare_lint_pass;
 use rustc_span::Span;
 
 use crate::applicability::comment_guard;
@@ -209,7 +209,7 @@ fn mutation_stmt<'hir>(
 /// rebind the receiver's base local between the snapshot's evaluation and
 /// the `replace`'s, so the collapsed call could bind a different list.
 fn arg_rebinds<'hir>(cx: &LateContext<'hir>, arg: &'hir Expr<'hir>) -> bool {
-    for_each_expr(cx, arg, |e| -> ControlFlow<(), Descend> {
+    for_each_expr(cx.tcx, arg, |e| -> ControlFlow<(), Descend> {
         if matches!(e.kind, ExprKind::Assign(..) | ExprKind::AssignOp(..))
             || matches!(e.kind, ExprKind::Block(block, _) if !block.stmts.is_empty())
         {

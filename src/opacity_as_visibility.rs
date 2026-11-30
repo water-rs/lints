@@ -5,7 +5,7 @@ use rustc_errors::Applicability;
 use rustc_hir::def::Res;
 use rustc_hir::{Block, Expr, ExprKind, PatKind, QPath, UnOp};
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::declare_lint_pass;
+use rustc_lint_defs::declare_lint_pass;
 
 use crate::def_path::def_path_eq;
 use crate::diagnostics::{span_lint_and_help, span_lint_and_sugg};

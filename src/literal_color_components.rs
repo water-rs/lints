@@ -5,8 +5,8 @@ use rustc_data_structures::fx::FxHashMap;
 use rustc_errors::Applicability;
 use rustc_hir::{Expr, ExprKind, HirId, QPath, UnOp};
 use rustc_lint::{LateContext, LateLintPass, LintContext};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::{FloatTy, Ty, TyCtxt, TyKind};
-use rustc_session::impl_lint_pass;
 use rustc_span::Span;
 
 use crate::color;

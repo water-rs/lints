@@ -9,8 +9,8 @@ use rustc_errors::Applicability;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind, HirId, LetStmt, Node, PatKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{FloatTy, Ty, TyKind, TypeVisitableExt, TypeckResults};
-use rustc_session::declare_lint_pass;
 use std::ops::ControlFlow;
 
 use crate::applicability::comment_guard;
@@ -273,7 +273,7 @@ fn let_only_feeds_f32_params<'tcx>(cx: &LateContext<'tcx>, local: &LetStmt<'tcx>
     let owner = cx.tcx.hir_enclosing_body_owner(local.hir_id);
     let body = cx.tcx.hir_body_owned_by(owner);
     let mut uses = Vec::new();
-    for_each_expr(cx, body.value, |expr| {
+    for_each_expr(cx.tcx, body.value, |expr| {
         if expr.res_local_id() == Some(pat) {
             uses.push(expr);
         }

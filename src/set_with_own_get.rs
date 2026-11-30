@@ -1,3 +1,4 @@
+use rustc_attr_ir::lang_items::LangItem;
 use std::ops::ControlFlow;
 
 use clippy_utils::eq_expr_value;
@@ -6,10 +7,10 @@ use clippy_utils::ty::implements_trait;
 use clippy_utils::visitors::{Descend, for_each_expr};
 use rustc_errors::Applicability;
 use rustc_hir::def::Res;
-use rustc_hir::{BinOpKind, Expr, ExprKind, LangItem, Node, QPath, UnOp};
+use rustc_hir::{BinOpKind, Expr, ExprKind, Node, QPath, UnOp};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{TypeVisitableExt, TypeckResults};
-use rustc_session::declare_lint_pass;
 use rustc_span::{Pos, SyntaxContext};
 
 use crate::binding::{
@@ -96,7 +97,7 @@ fn own_gets<'tcx>(
     expr: &'tcx Expr<'tcx>,
 ) -> Vec<&'tcx Expr<'tcx>> {
     let mut gets = Vec::new();
-    for_each_expr(cx, expr, |expr| -> ControlFlow<(), Descend> {
+    for_each_expr(cx.tcx, expr, |expr| -> ControlFlow<(), Descend> {
         if !expr.span.from_expansion()
             && is_own_get(
                 cx,
@@ -134,7 +135,7 @@ fn op_assign_lang_item(op: BinOpKind) -> Option<LangItem> {
 /// Whether `expr` references a local binding named `name` — a `with_mut`
 /// closure parameter would shadow it, so the suggestion picks another one.
 fn references_local<'tcx>(cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>, name: &str) -> bool {
-    for_each_expr(cx, expr, |expr| {
+    for_each_expr(cx.tcx, expr, |expr| {
         if let ExprKind::Path(QPath::Resolved(None, path)) = expr.kind
             && matches!(path.res, Res::Local(_))
             && path

@@ -7,16 +7,17 @@ use clippy_utils::sugg::Sugg;
 use clippy_utils::ty::implements_trait;
 use clippy_utils::visitors::{Descend, for_each_expr};
 use rustc_ast::LitKind;
+use rustc_attr_ir::lang_items::LangItem;
 use rustc_data_structures::packed::Pu128;
 use rustc_errors::Applicability;
 use rustc_hir::def_id::DefId;
-use rustc_hir::{BinOpKind, CaptureBy, Expr, ExprKind, HirId, LangItem, PatKind, UnOp};
+use rustc_hir::{BinOpKind, CaptureBy, Expr, ExprKind, HirId, PatKind, UnOp};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{
     AssocContainer, FloatTy, GenericArgKind, Ty, TyKind, TypeVisitableExt, TypeckResults,
     UpvarCapture,
 };
-use rustc_session::declare_lint_pass;
 use rustc_span::{Symbol, sym};
 use std::ops::ControlFlow;
 
@@ -148,7 +149,7 @@ fn is_param(expr: &Expr<'_>, param: HirId) -> bool {
 /// `expr` never reads `param`, nested closures included — a value the fix
 /// moves outside the closure cannot depend on its binding.
 fn free_of_param<'hir>(cx: &LateContext<'hir>, expr: &'hir Expr<'hir>, param: HirId) -> bool {
-    for_each_expr(cx, expr, |e| {
+    for_each_expr(cx.tcx, expr, |e| {
         if is_param(e, param) {
             ControlFlow::Break(())
         } else {

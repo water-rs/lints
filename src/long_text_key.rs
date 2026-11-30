@@ -3,7 +3,7 @@
 
 use rustc_hir::Expr;
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::impl_lint_pass;
+use rustc_lint_defs::impl_lint_pass;
 use rustc_span::Span;
 
 use crate::diagnostics::span_lint_and_help;

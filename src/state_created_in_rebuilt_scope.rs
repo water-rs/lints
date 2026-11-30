@@ -1,8 +1,8 @@
 use clippy_utils::visitors::{Descend, for_each_expr_without_closures};
 use rustc_hir::{Closure, Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{Ty, TypeckResults};
-use rustc_session::declare_lint_pass;
 use rustc_span::Span;
 use std::ops::ControlFlow;
 

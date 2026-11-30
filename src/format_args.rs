@@ -5,7 +5,7 @@
 //! `format_in_text`).
 
 use clippy_utils::macros::{FormatArgsStorage, find_format_arg_expr, root_macro_call_first_node};
-use clippy_utils::source::{SpanRangeExt, snippet_opt};
+use clippy_utils::source::{SpanExt, snippet_opt};
 use rustc_ast::format::{
     FormatAlignment, FormatArgsPiece, FormatArgumentKind, FormatCount, FormatDebugHex,
     FormatOptions, FormatSign, FormatTrait,
@@ -17,7 +17,7 @@ use rustc_data_structures::fx::FxHashMap;
 use rustc_hir::{Expr, ExprKind, QPath};
 use rustc_lexer::{FrontmatterAllowed, LiteralKind, TokenKind, tokenize};
 use rustc_lint::{EarlyContext, EarlyLintPass, LateContext};
-use rustc_session::impl_lint_pass;
+use rustc_lint_defs::impl_lint_pass;
 use rustc_span::{Span, Symbol, hygiene, sym};
 use std::mem;
 use std::ops::Range;
@@ -79,7 +79,7 @@ fn has_span_from_proc_macro(cx: &EarlyContext<'_>, args: &FormatArgs) -> bool {
     for end in spans {
         if !start
             .between(end)
-            .check_source_text(cx, between_args_is_comma_name)
+            .check_text(cx, between_args_is_comma_name)
         {
             return true;
         }

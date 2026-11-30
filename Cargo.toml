@@ -15,13 +15,13 @@ crate-type = ["cdylib"]
 members = ["ui/*"]
 
 [dependencies]
-clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "9fca3bc9fc2bc83c60bde26d18ed68f11564b228" }
-dylint_linting = "6.3.2"
+clippy_utils = { git = "https://github.com/rust-lang/rust-clippy", rev = "a2d0d4f68c136f92b1441a381873bddd4aee6588" }
+dylint_linting = "6.4.0"
 serde = { version = "1.0", features = ["derive"] }
 toml = "1.1"
 
 [dev-dependencies]
-dylint_testing = "6.3.2"
+dylint_testing = "6.4.0"
 nami = "0.11.2"
 num-traits = "0.2.19"
 waterui = { version = "0.4.1", default-features = false, features = ["media", "gpu"] }

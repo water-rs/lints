@@ -4,8 +4,8 @@ use rustc_hir::def::{DefKind, Namespace, Res};
 use rustc_hir::def_id::DefId;
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::{AssocContainer, TyKind};
-use rustc_session::impl_lint_pass;
 use rustc_span::symbol::Symbol;
 
 use crate::anyview::peel;
@@ -105,12 +105,7 @@ fn alignment_const(cx: &LateContext<'_>, arg: &Expr<'_>) -> Option<(Symbol, DefI
     let ExprKind::Path(qpath) = arg.kind else {
         return None;
     };
-    let Res::Def(
-        DefKind::AssocConst {
-            is_type_const: false,
-        },
-        did,
-    ) = cx.typeck_results().qpath_res(&qpath, arg.hir_id)
+    let Res::Def(DefKind::AssocConst, did) = cx.typeck_results().qpath_res(&qpath, arg.hir_id)
     else {
         return None;
     };

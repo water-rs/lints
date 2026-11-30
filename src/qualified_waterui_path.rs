@@ -6,12 +6,12 @@ use rustc_hir::def_id::DefId;
 use rustc_hir::intravisit::{self, Visitor};
 use rustc_hir::{
     AmbigArg, Arm, Block, CRATE_HIR_ID, Expr, ForeignItem, HirId, ImplItem, Item, ItemKind, Mod,
-    Node, Pat, Path, Stmt, StmtKind, TraitItem, Ty, UseKind, Variant,
+    Node, Pat, Path, Stmt, StmtKind, TraitItem, Ty, UseKind, UseTree, Variant,
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::hir::nested_filter::All;
 use rustc_middle::ty::TyCtxt;
-use rustc_session::impl_lint_pass;
 use rustc_span::symbol::{Symbol, kw};
 use rustc_span::{BytePos, ExpnId, ExpnKind, MacroKind, Span};
 
@@ -82,7 +82,10 @@ fn family_crate(name: Symbol) -> bool {
 /// root `krate` — `use waterui as w;`, `extern crate nami as n;`.
 fn item_aliases_crate(tcx: TyCtxt<'_>, item: &Item<'_>, name: Symbol, krate: DefId) -> bool {
     match item.kind {
-        ItemKind::Use(path, UseKind::Single(ident)) => {
+        ItemKind::Use(UseTree {
+            prefix: path,
+            kind: UseKind::Single(ident),
+        }) => {
             let global = path
                 .segments
                 .first()
@@ -156,7 +159,7 @@ fn importable(res: Res) -> bool {
                 | DefKind::ForeignTy
                 | DefKind::OpaqueTy
                 | DefKind::Fn
-                | DefKind::Const { .. }
+                | DefKind::Const
                 | DefKind::Static { .. }
                 | DefKind::Macro(..)
                 | DefKind::Ctor(..)
