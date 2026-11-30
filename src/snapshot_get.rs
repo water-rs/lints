@@ -90,8 +90,12 @@ pub(crate) fn is_live_signal<'tcx>(
             else {
                 return true;
             };
-            let projection =
-                Ty::new_projection_from_args(cx.tcx, guard_did, cx.tcx.mk_args(&[ty.into()]));
+            let projection = Ty::new_projection_from_args(
+                cx.tcx,
+                rustc_middle::ty::IsRigid::No,
+                guard_did,
+                cx.tcx.mk_args(&[ty.into()]),
+            );
             match cx
                 .tcx
                 .try_normalize_erasing_regions(cx.typing_env(), Unnormalized::new_wip(projection))
@@ -121,7 +125,7 @@ pub(crate) fn reads_binding<'tcx>(
     binding: &'tcx Expr<'tcx>,
     expr: &'tcx Expr<'tcx>,
 ) -> bool {
-    for_each_expr(cx, expr, |e| -> ControlFlow<(), Descend> {
+    for_each_expr(cx.tcx, expr, |e| -> ControlFlow<(), Descend> {
         if e.span.from_expansion() {
             return ControlFlow::Continue(Descend::No);
         }

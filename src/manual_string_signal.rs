@@ -13,8 +13,8 @@ use rustc_ast::format::{FormatArgsPiece, FormatArgumentKind};
 use rustc_hir::def_id::DefId;
 use rustc_hir::{AssignOpKind, BinOpKind, Block, Expr, ExprKind, LetStmt, Node, PatKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::{TypeVisitableExt, TypeckResults};
-use rustc_session::impl_lint_pass;
 use rustc_span::{ExpnKind, MacroKind, Symbol, sym};
 use std::cell::OnceCell;
 use std::ops::ControlFlow;
@@ -147,7 +147,7 @@ fn triggers<'hir>(
     params: &Params,
 ) -> Vec<Trigger<'hir>> {
     let mut out = Vec::new();
-    for_each_expr(cx, body, |e| -> ControlFlow<(), Descend> {
+    for_each_expr(cx.tcx, body, |e| -> ControlFlow<(), Descend> {
         if matches!(e.kind, ExprKind::Closure(_) | ExprKind::ConstBlock(_)) {
             return ControlFlow::Continue(Descend::No);
         }
@@ -204,7 +204,7 @@ fn has_string_branch<'tcx>(
     typeck: &TypeckResults<'tcx>,
     body: &'tcx Expr<'tcx>,
 ) -> bool {
-    for_each_expr(cx, body, |e| -> ControlFlow<(), Descend> {
+    for_each_expr(cx.tcx, body, |e| -> ControlFlow<(), Descend> {
         if matches!(e.kind, ExprKind::Closure(_) | ExprKind::ConstBlock(_)) {
             return ControlFlow::Continue(Descend::No);
         }
@@ -336,7 +336,7 @@ fn reaches_text<'tcx>(cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>, text: Opti
             let body = cx
                 .tcx
                 .hir_body_owned_by(cx.tcx.hir_enclosing_body_owner(local.hir_id));
-            for_each_expr(cx, body.value, |e| {
+            for_each_expr(cx.tcx, body.value, |e| {
                 if e.res_local_id() == Some(pat) && reaches_text(cx, e, text) {
                     ControlFlow::Break(())
                 } else {

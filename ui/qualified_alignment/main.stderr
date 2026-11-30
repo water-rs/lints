@@ -68,8 +68,8 @@ LL |         f(Alignment::Center)
    |
 help: import `waterui::layout::Center` and pass the token
    |
+LL ~     use waterui::layout::Center;
 LL ~     use waterui::layout::{Alignment, stack::ZStack};
-LL +     use waterui::layout::Center;
 LL |
 ...
 LL |         let _z: Option<ZStack<()>> = None;

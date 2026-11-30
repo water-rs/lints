@@ -8,8 +8,8 @@ use rustc_errors::Applicability;
 use rustc_hir::def::Res;
 use rustc_hir::{Expr, ExprKind, QPath};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::TypeckResults;
-use rustc_session::impl_lint_pass;
 use rustc_span::sym;
 use rustc_span::symbol::Ident;
 

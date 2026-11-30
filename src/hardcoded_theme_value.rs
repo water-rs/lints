@@ -1,6 +1,6 @@
 use rustc_hir::{Expr, ExprKind, ImplItemKind, ItemKind, Node, TraitItemKind, UnOp};
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::declare_lint_pass;
+use rustc_lint_defs::declare_lint_pass;
 
 use crate::def_path::def_path_eq;
 use crate::diagnostics::span_lint_and_help;

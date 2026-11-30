@@ -25,8 +25,8 @@ use rustc_hir::def::Res;
 use rustc_hir::def_id::DefId;
 use rustc_hir::{Expr, ExprKind, QPath, UnOp};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::TyKind;
-use rustc_session::declare_lint_pass;
 
 use crate::applicability::comment_guard;
 use crate::def_path::def_path_eq;

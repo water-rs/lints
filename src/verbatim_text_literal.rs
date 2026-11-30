@@ -7,8 +7,8 @@ use rustc_ast::LitKind;
 use rustc_errors::Applicability;
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::TypeckResults;
-use rustc_session::declare_lint_pass;
 
 use crate::carriers::{FROM, INTO, TEXT_VERBATIM, TO_OWNED, TO_STRING, is_string_ty};
 use crate::def_path::def_path_eq;

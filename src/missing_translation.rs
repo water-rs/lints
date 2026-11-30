@@ -2,7 +2,7 @@ use rustc_data_structures::fx::{FxHashMap, FxHashSet};
 use rustc_hir::Expr;
 use rustc_hir::def_id::CRATE_DEF_ID;
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::impl_lint_pass;
+use rustc_lint_defs::impl_lint_pass;
 use rustc_span::{Span, Symbol};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};

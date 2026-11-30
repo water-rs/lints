@@ -8,8 +8,8 @@ use rustc_hir::def::Namespace;
 use rustc_hir::def_id::DefId;
 use rustc_hir::{Expr, ExprKind, HirId, ImplItemKind, ItemKind, Node, TraitItemKind, UnOp};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::{Ty, TyCtxt, TyKind};
-use rustc_session::impl_lint_pass;
 use rustc_span::{Span, Symbol};
 use std::cell::OnceCell;
 use std::ops::ControlFlow;
@@ -105,7 +105,7 @@ fn resolve(tcx: TyCtxt<'_>, ns: PathNS, path: &[&'static str]) -> Option<DefId> 
 /// Whether `cond` snapshots a signal anywhere inside it — the branch is
 /// then chosen once, at build time.
 fn contains_get<'a>(cx: &LateContext<'a>, cond: &'a Expr<'a>) -> bool {
-    for_each_expr(cx, cond, |expr| {
+    for_each_expr(cx.tcx, cond, |expr| {
         if is_snapshot_get(cx, expr) {
             ControlFlow::Break(())
         } else {

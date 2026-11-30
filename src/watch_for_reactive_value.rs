@@ -2,8 +2,8 @@ use clippy_utils::res::MaybeResPath;
 use clippy_utils::visitors::{Descend, for_each_expr};
 use rustc_hir::{Block, Expr, ExprKind, HirId, Pat};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::TypeckResults;
-use rustc_session::declare_lint_pass;
 use std::ops::ControlFlow;
 
 use crate::carriers::carried_arg;
@@ -107,7 +107,7 @@ impl<'tcx> LateLintPass<'tcx> for WatchForReactiveValue {
         };
         let bindings = bound_locals(param.pat);
         let mut reads = Vec::new();
-        for_each_expr(cx, value, |expr| -> ControlFlow<(), Descend> {
+        for_each_expr(cx.tcx, value, |expr| -> ControlFlow<(), Descend> {
             if expr.res_local_id().is_some_and(|id| bindings.contains(&id)) {
                 reads.push(expr);
             }

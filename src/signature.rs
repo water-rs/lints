@@ -5,12 +5,12 @@
 
 use clippy_utils::source::snippet_opt;
 use rustc_abi::ExternAbi;
-use rustc_hir::attrs::AttributeKind;
+use rustc_attr_ir::{Attribute, AttributeKind};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::def_id::{DefId, LocalDefId};
 use rustc_hir::{
-    Attribute, Body, Constness, FnHeader, FnRetTy, GenericBound, ImplItemKind, ItemKind, Node,
-    QPath, TraitFn, TraitItemKind, TyKind,
+    Body, Constness, FnHeader, FnRetTy, GenericBound, ImplItemKind, ItemKind, Node, QPath, TraitFn,
+    TraitItemKind, TyKind,
 };
 use rustc_lint::LateContext;
 use rustc_middle::ty::{self, Ty, TyCtxt, Unnormalized};

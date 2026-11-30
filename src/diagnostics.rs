@@ -70,7 +70,7 @@ where
     C: LintContext,
     S: Into<MultiSpan>,
     M: Into<DiagMessage>,
-    F: FnOnce(&mut Diag<'_, ()>),
+    F: FnOnce(&mut Diag<'_>),
 {
     let sp = sp.into();
     if !is_generated(cx, &sp) {
@@ -86,7 +86,7 @@ pub(crate) fn span_lint_hir_and_then(
     hir_id: HirId,
     sp: impl Into<MultiSpan>,
     msg: impl Into<DiagMessage>,
-    f: impl FnOnce(&mut Diag<'_, ()>),
+    f: impl FnOnce(&mut Diag<'_>),
 ) {
     let sp = sp.into();
     if !is_generated(cx, &sp) {

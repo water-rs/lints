@@ -111,7 +111,8 @@ fn check_block_item(
     target: Option<DefId>,
 ) -> ItemCheck {
     let item = tcx.hir_item(item_id);
-    if let ItemKind::Use(use_path, kind) = item.kind {
+    if let ItemKind::Use(use_tree) = item.kind {
+        let (use_path, kind) = (use_tree.prefix, use_tree.kind);
         return match kind {
             UseKind::Glob => ItemCheck::Glob,
             UseKind::Single(ident) if ident.name == name => {

@@ -3,11 +3,11 @@ use clippy_utils::source::snippet_opt;
 use clippy_utils::ty::implements_trait;
 use rustc_errors::Applicability;
 use rustc_hir::def_id::DefId;
-use rustc_hir::intravisit::{self, Visitor, nested_filter};
+use rustc_hir::intravisit::{self, Visitor};
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::TypeVisitableExt;
-use rustc_session::impl_lint_pass;
 
 use crate::diagnostics::{span_lint_and_help, span_lint_and_sugg, span_lint_and_then};
 use crate::param_bounds::{
@@ -81,7 +81,7 @@ struct SnapshotGet<'a, 'tcx> {
 }
 
 impl<'tcx> Visitor<'tcx> for SnapshotGet<'_, 'tcx> {
-    type NestedFilter = nested_filter::None;
+    type NestedFilter = intravisit::IgnoreNested;
 
     fn visit_expr(&mut self, expr: &'tcx Expr<'tcx>) {
         match expr.kind {

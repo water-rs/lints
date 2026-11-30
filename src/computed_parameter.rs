@@ -9,8 +9,8 @@ use rustc_hir::{
     PatKind, QPath, TraitItemKind, TyKind, UnOp,
 };
 use rustc_lint::{LateContext, LateLintPass, LintContext};
+use rustc_lint_defs::impl_lint_pass;
 use rustc_middle::ty::{self, Ty, TypeckResults};
-use rustc_session::impl_lint_pass;
 use rustc_span::symbol::Symbol;
 use rustc_span::{BytePos, Span};
 
@@ -122,7 +122,7 @@ fn is_place<'hir>(cx: &LateContext<'hir>, typeck: &TypeckResults<'hir>, expr: &E
     match expr.kind {
         ExprKind::Path(QPath::Resolved(None, path)) => matches!(
             path.res,
-            Res::Local(_) | Res::Def(DefKind::Const { .. } | DefKind::Static { .. }, _)
+            Res::Local(_) | Res::Def(DefKind::Const | DefKind::Static { .. }, _)
         ),
         ExprKind::Field(base, _) | ExprKind::Index(base, ..) => is_place(cx, typeck, base),
         ExprKind::Call(..) | ExprKind::MethodCall(..) if is_call_to(cx, typeck, expr, &[CLONE]) => {
@@ -230,7 +230,7 @@ impl<'tcx> LateLintPass<'tcx> for ComputedParameter {
 /// type's display form (a renamed import or an alias).
 fn inner_text(cx: &LateContext<'_>, written: &rustc_hir::Ty<'_>, inner: Ty<'_>) -> String {
     let ty = match written.kind {
-        TyKind::Ref(_, mut_ty) => mut_ty.ty,
+        TyKind::Ref(_, inner_ty, _) => inner_ty,
         _ => written,
     };
     if let TyKind::Path(QPath::Resolved(None, path)) = ty.kind

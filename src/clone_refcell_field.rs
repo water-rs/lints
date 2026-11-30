@@ -1,8 +1,8 @@
 use clippy_utils::res::MaybeDef;
 use rustc_hir::{Item, ItemKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{Ty, TyKind};
-use rustc_session::declare_lint_pass;
 use rustc_span::sym;
 
 use crate::def_path::def_path_eq;

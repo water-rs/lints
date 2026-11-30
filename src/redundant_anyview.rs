@@ -2,7 +2,7 @@ use clippy_utils::source::snippet_with_applicability;
 use rustc_errors::Applicability;
 use rustc_hir::Expr;
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::declare_lint_pass;
+use rustc_lint_defs::declare_lint_pass;
 
 use crate::anyview::{erased_inner, is_anyview};
 use crate::diagnostics::span_lint_and_sugg;

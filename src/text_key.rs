@@ -19,7 +19,7 @@ use rustc_ast::{Crate as AstCrate, Expr as AstExpr, ExprKind as AstExprKind, Lit
 use rustc_data_structures::fx::FxHashMap;
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{EarlyContext, EarlyLintPass, LateContext};
-use rustc_session::impl_lint_pass;
+use rustc_lint_defs::impl_lint_pass;
 use rustc_span::{Span, Symbol};
 use std::mem;
 use std::sync::{Arc, OnceLock};

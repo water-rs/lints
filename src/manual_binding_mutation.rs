@@ -6,11 +6,12 @@ use clippy_utils::res::{MaybeDef, MaybeQPath, MaybeResPath};
 use clippy_utils::source::snippet_opt;
 use clippy_utils::ty::implements_trait;
 use clippy_utils::visitors::is_local_used;
+use rustc_attr_ir::lang_items::LangItem;
 use rustc_errors::Applicability;
-use rustc_hir::{BinOpKind, ByRef, Expr, ExprKind, HirId, LangItem, Node, PatKind, StmtKind, UnOp};
+use rustc_hir::{BinOpKind, ByRef, Expr, ExprKind, HirId, Node, PatKind, StmtKind, UnOp};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{Ty, TyKind, TypeVisitableExt, TypeckResults};
-use rustc_session::declare_lint_pass;
 use rustc_span::{Span, SyntaxContext, sym};
 
 use crate::anyview::peel;

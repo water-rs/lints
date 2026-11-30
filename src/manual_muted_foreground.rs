@@ -2,7 +2,7 @@ use rustc_errors::Applicability;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind};
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::declare_lint_pass;
+use rustc_lint_defs::declare_lint_pass;
 
 use crate::applicability::comment_guard;
 use crate::def_path::def_path_eq;

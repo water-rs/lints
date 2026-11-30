@@ -115,7 +115,7 @@ fn main() {
     let mut v = list.snapshot();
     v.push(7);
     let _ = list.replace(v);
-    v = Vec::new();
+    v = vec![1];
     let _ = v.len();
 
     // Silent — `retain` has no `List` counterpart.

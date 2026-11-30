@@ -4,12 +4,11 @@
 use clippy_utils::paths::{PathNS, lookup_path_str};
 use clippy_utils::res::MaybeQPath;
 use clippy_utils::ty::{implements_trait, make_normalized_projection};
+use rustc_attr_ir::lang_items::LangItem;
 use rustc_errors::Applicability;
 use rustc_hir::def::{DefKind, Namespace, Res};
 use rustc_hir::def_id::DefId;
-use rustc_hir::{
-    BinOpKind, BorrowKind, Expr, ExprKind, HirId, LangItem, Mutability, Node, Path, QPath,
-};
+use rustc_hir::{BinOpKind, BorrowKind, Expr, ExprKind, HirId, Mutability, Node, Path, QPath};
 use rustc_lint::LateContext;
 use rustc_middle::ty::adjustment::{Adjust, AutoBorrow, AutoBorrowMutability};
 use rustc_middle::ty::{FloatTy, IntTy, Ty, TyKind, TypeVisitableExt, TypeckResults, UintTy};

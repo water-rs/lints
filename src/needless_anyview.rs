@@ -2,15 +2,15 @@ use clippy_utils::source::snippet_opt;
 use rustc_errors::Applicability;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::def_id::LocalDefId;
-use rustc_hir::intravisit::{self, FnKind, Visitor, nested_filter};
+use rustc_hir::intravisit::{self, FnKind, Visitor};
 use rustc_hir::{
     Body, BodyId, Expr, ExprKind, FnDecl, FnRetTy, GenericBound, HirId, ImplItemImplKind, Node,
     QPath, TyKind,
 };
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::hir::nested_filter::OnlyBodies;
 use rustc_middle::ty::{self, TyCtxt, TypeckResults};
-use rustc_session::declare_lint_pass;
 use rustc_span::Span;
 use std::mem;
 
@@ -370,14 +370,14 @@ fn builder_slots<'tcx>(tcx: TyCtxt<'tcx>, expr: &'tcx Expr<'tcx>) -> Vec<&'tcx E
 }
 
 /// Collects `return <expr>` operands. Nested bodies are not entered
-/// (`nested_filter::None`), so only the visited body's own `return`s land in
+/// (`intravisit::IgnoreNested`), so only the visited body's own `return`s land in
 /// `slots`.
 struct ReturnExprs<'a, 'tcx> {
     slots: &'a mut Vec<&'tcx Expr<'tcx>>,
 }
 
 impl<'tcx> Visitor<'tcx> for ReturnExprs<'_, 'tcx> {
-    type NestedFilter = nested_filter::None;
+    type NestedFilter = intravisit::IgnoreNested;
 
     fn visit_expr(&mut self, expr: &'tcx Expr<'tcx>) {
         if let ExprKind::Ret(Some(value)) = expr.kind {

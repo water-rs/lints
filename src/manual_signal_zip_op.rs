@@ -5,11 +5,12 @@ use clippy_utils::get_parent_expr;
 use clippy_utils::res::MaybeResPath;
 use clippy_utils::sugg::{Sugg, make_binop};
 use clippy_utils::ty::implements_trait;
+use rustc_attr_ir::lang_items::LangItem;
 use rustc_errors::Applicability;
-use rustc_hir::{BinOpKind, Expr, ExprKind, HirId, LangItem, MatchSource, PatKind};
+use rustc_hir::{BinOpKind, Expr, ExprKind, HirId, MatchSource, PatKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::TypeVisitableExt;
-use rustc_session::declare_lint_pass;
 
 use crate::carriers::{body_expr, strip_wraps};
 use crate::def_path::def_path_eq;

@@ -2,8 +2,8 @@ use clippy_utils::paths::{PathNS, lookup_path_str};
 use clippy_utils::ty::implements_trait;
 use rustc_hir::Expr;
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_session::declare_lint_pass;
 
 use crate::diagnostics::span_lint_and_then;
 use crate::watch::watch_call;

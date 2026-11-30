@@ -2,7 +2,7 @@ use clippy_utils::res::MaybeResPath;
 use clippy_utils::visitors::{Descend, for_each_expr};
 use rustc_hir::{Expr, HirId, Pat};
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::declare_lint_pass;
+use rustc_lint_defs::declare_lint_pass;
 use std::ops::ControlFlow;
 
 use crate::diagnostics::span_lint_and_then;
@@ -75,7 +75,7 @@ impl<'tcx> LateLintPass<'tcx> for WatchIgnoresValue {
         };
         let bindings = bound_locals(param.pat);
         let reads_value = !bindings.is_empty()
-            && for_each_expr(cx, body.value, |expr| {
+            && for_each_expr(cx.tcx, body.value, |expr| {
                 if expr.res_local_id().is_some_and(|id| bindings.contains(&id)) {
                     ControlFlow::Break(())
                 } else {

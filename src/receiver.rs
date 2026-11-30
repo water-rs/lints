@@ -74,7 +74,7 @@ pub(crate) fn receiver_needs_clone<'tcx>(
                 let body = cx
                     .tcx
                     .hir_body_owned_by(cx.tcx.hir_enclosing_body_owner(expr.hir_id));
-                for_each_expr(cx, body.value, |e| {
+                for_each_expr(cx.tcx, body.value, |e| {
                     if e.hir_id != receiver.hir_id
                         && e.res_local_id() == Some(local)
                         && e.span.lo() > expr.span.hi()

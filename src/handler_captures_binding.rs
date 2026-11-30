@@ -1,8 +1,8 @@
 use clippy_utils::visitors::is_local_used;
 use rustc_hir::{Block, Closure, Expr, ExprKind, PatKind, StmtKind};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::Ty;
-use rustc_session::declare_lint_pass;
 use rustc_span::{Ident, Span, Symbol};
 
 use crate::binding::{BINDING, COMPUTED};

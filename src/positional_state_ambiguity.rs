@@ -2,8 +2,8 @@ use clippy_utils::ty::{ExprFnSig, expr_sig};
 use rustc_hir::def_id::DefId;
 use rustc_hir::{Expr, FnDecl};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{Ty, TyKind};
-use rustc_session::declare_lint_pass;
 
 use crate::anyview::peel;
 use crate::def_path::def_path_eq;

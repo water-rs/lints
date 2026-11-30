@@ -1,4 +1,4 @@
-#![feature(rustc_private)]
+#![feature(rustc_private, default_field_values)]
 #![warn(unused_extern_crates)]
 
 dylint_linting::dylint_library!();
@@ -7,11 +7,13 @@ dylint_linting::dylint_library!();
 // https://doc.rust-lang.org/nightly/nightly-rustc/
 extern crate rustc_abi;
 extern crate rustc_ast;
+extern crate rustc_attr_ir;
 extern crate rustc_data_structures;
 extern crate rustc_errors;
 extern crate rustc_hir;
 extern crate rustc_lexer;
 extern crate rustc_lint;
+extern crate rustc_lint_defs;
 extern crate rustc_middle;
 extern crate rustc_session;
 extern crate rustc_span;
@@ -71,27 +73,27 @@ pub(crate) struct LintInfo {
 /// respectively).
 macro_rules! declare_waterui_lint {
     ($(#[$attr:meta])* $vis:vis $NAME:ident, correctness, $desc:literal) => {
-        rustc_session::declare_lint! { $(#[$attr])* $vis $NAME, Deny, $desc }
+        rustc_lint_defs::declare_lint! { $(#[$attr])* $vis $NAME, Deny, $desc }
         pub(crate) static LINT_INFO: $crate::LintInfo =
             $crate::LintInfo { lint: $NAME, group: $crate::Group::Correctness };
     };
     ($(#[$attr:meta])* $vis:vis $NAME:ident, suspicious, $desc:literal) => {
-        rustc_session::declare_lint! { $(#[$attr])* $vis $NAME, Warn, $desc }
+        rustc_lint_defs::declare_lint! { $(#[$attr])* $vis $NAME, Warn, $desc }
         pub(crate) static LINT_INFO: $crate::LintInfo =
             $crate::LintInfo { lint: $NAME, group: $crate::Group::Suspicious };
     };
     ($(#[$attr:meta])* $vis:vis $NAME:ident, style, $desc:literal) => {
-        rustc_session::declare_lint! { $(#[$attr])* $vis $NAME, Warn, $desc }
+        rustc_lint_defs::declare_lint! { $(#[$attr])* $vis $NAME, Warn, $desc }
         pub(crate) static LINT_INFO: $crate::LintInfo =
             $crate::LintInfo { lint: $NAME, group: $crate::Group::Style };
     };
     ($(#[$attr:meta])* $vis:vis $NAME:ident, pedantic, $desc:literal) => {
-        rustc_session::declare_lint! { $(#[$attr])* $vis $NAME, Allow, $desc }
+        rustc_lint_defs::declare_lint! { $(#[$attr])* $vis $NAME, Allow, $desc }
         pub(crate) static LINT_INFO: $crate::LintInfo =
             $crate::LintInfo { lint: $NAME, group: $crate::Group::Pedantic };
     };
     ($(#[$attr:meta])* $vis:vis $NAME:ident, a11y, $desc:literal) => {
-        rustc_session::declare_lint! { $(#[$attr])* $vis $NAME, Allow, $desc }
+        rustc_lint_defs::declare_lint! { $(#[$attr])* $vis $NAME, Allow, $desc }
         pub(crate) static LINT_INFO: $crate::LintInfo =
             $crate::LintInfo { lint: $NAME, group: $crate::Group::A11y };
     };
@@ -260,128 +262,204 @@ pub fn register_lints(sess: &rustc_session::Session, lint_store: &mut LintStore)
     dylint_linting::init_config(sess);
 
     lint_store.register_lints(&LINTS.iter().map(|info| info.lint).collect::<Vec<_>>());
-    lint_store.register_late_pass(|_| Box::new(anyview_new_in_free_fn::AnyviewNewInFreeFn));
-    lint_store.register_late_pass(|_| {
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(anyview_new_in_free_fn::AnyviewNewInFreeFn)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(binding_parameter_by_value::BindingParameterByValue::default())
-    });
-    lint_store
-        .register_late_pass(|_| Box::new(blocking_in_ui_context::BlockingInUiContext::default()));
-    lint_store.register_late_pass(|_| Box::new(clone_refcell_field::CloneRefcellField));
-    lint_store.register_late_pass(|_| Box::new(collection_item_snapshot::CollectionItemSnapshot));
-    lint_store.register_late_pass(|_| Box::new(computed_parameter::ComputedParameter::default()));
-    lint_store
-        .register_late_pass(|_| Box::new(default_binding_constructor::DefaultBindingConstructor));
-    lint_store.register_late_pass(|_| Box::new(discarded_wait_result::DiscardedWaitResult));
-    lint_store.register_late_pass(|_| Box::new(empty_label_literal::EmptyLabelLiteral));
-    lint_store.register_late_pass(|_| Box::new(fixed_children_in_vec::FixedChildrenInVec));
-    lint_store.register_late_pass(|_| Box::new(handler_captures_binding::HandlerCapturesBinding));
-    lint_store.register_late_pass(|_| Box::new(hardcoded_theme_value::HardcodedThemeValue));
-    lint_store.register_late_pass(|_| Box::new(if_else_view::IfElseView::default()));
-    lint_store.register_late_pass(|_| Box::new(image_without_label::ImageWithoutLabel));
-    lint_store.register_late_pass(|_| Box::new(list_in_scroll::ListInScroll));
-    lint_store.register_late_pass(|_| {
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(blocking_in_ui_context::BlockingInUiContext::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(clone_refcell_field::CloneRefcellField)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(collection_item_snapshot::CollectionItemSnapshot)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(computed_parameter::ComputedParameter::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(default_binding_constructor::DefaultBindingConstructor)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(discarded_wait_result::DiscardedWaitResult)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(empty_label_literal::EmptyLabelLiteral)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(fixed_children_in_vec::FixedChildrenInVec)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(handler_captures_binding::HandlerCapturesBinding)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(hardcoded_theme_value::HardcodedThemeValue)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(if_else_view::IfElseView::default())));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(image_without_label::ImageWithoutLabel)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(list_in_scroll::ListInScroll)));
+    lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(literal_color_components::LiteralColorComponents::default())
-    });
-    lint_store.register_late_pass(|_| Box::new(localized_concat::LocalizedConcat));
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(localized_concat::LocalizedConcat)));
 
     // `text!` lowers its key into `format!` bytecode on HIR; the early pass
     // snapshots the default-format literal so the late text-key lints can
     // read it.
     let text_keys = text_key::TextKeys::default();
-    lint_store.register_early_pass({
+    lint_store.register_early_lint_pass(Box::new({
         let text_keys = text_keys.clone();
         move || Box::new(text_key::TextKeyCollector::new(text_keys.clone()))
-    });
-    lint_store.register_late_pass({
+    }));
+    lint_store.register_late_lint_pass(Box::new({
         let text_keys = text_keys.clone();
         move |_| Box::new(long_text_key::LongTextKey::new(text_keys.clone()))
-    });
-    lint_store.register_late_pass(|_| Box::new(manual_binding_mutation::ManualBindingMutation));
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(manual_binding_mutation::ManualBindingMutation)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(manual_color_erasure::ManualColorErasure::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(manual_computed::ManualComputed)));
     lint_store
-        .register_late_pass(|_| Box::new(manual_color_erasure::ManualColorErasure::default()));
-    lint_store.register_late_pass(|_| Box::new(manual_computed::ManualComputed));
-    lint_store.register_late_pass(|_| Box::new(manual_edge_insets::ManualEdgeInsets));
-    lint_store.register_late_pass(|_| Box::new(manual_identifiable::ManualIdentifiable));
-    lint_store.register_late_pass(|_| Box::new(manual_list_mutation::ManualListMutation));
-    lint_store.register_late_pass(|_| Box::new(manual_muted_foreground::ManualMutedForeground));
-    lint_store.register_late_pass(|_| Box::new(manual_signal_combinator::ManualSignalCombinator));
-    lint_store.register_late_pass(|_| Box::new(manual_signal_zip_op::ManualSignalZipOp));
-    lint_store.register_late_pass(|_| Box::new(needless_anyview::NeedlessAnyview));
-    lint_store.register_late_pass(|_| Box::new(needless_computed::NeedlessComputed));
-    lint_store.register_late_pass(|_| Box::new(needless_list_snapshot::NeedlessListSnapshot));
-    lint_store.register_late_pass(|_| Box::new(needless_signal_cast::NeedlessSignalCast));
-    lint_store.register_late_pass(|_| Box::new(needless_signal_clone::NeedlessSignalClone));
-    lint_store
-        .register_late_pass(|_| Box::new(needless_state_wrapper::NeedlessStateWrapper::default()));
-    lint_store.register_late_pass(|_| Box::new(non_reactive_ui_state::NonReactiveUiState));
-    lint_store
-        .register_late_pass(|_| Box::new(normalized_radius_overflow::NormalizedRadiusOverflow));
-    lint_store.register_late_pass(|_| Box::new(on_change_derives_binding::OnChangeDerivesBinding));
-    lint_store.register_late_pass(|_| Box::new(on_tap_on_control::OnTapOnControl));
-    lint_store.register_late_pass(|_| Box::new(opacity_as_visibility::OpacityAsVisibility));
-    lint_store
-        .register_late_pass(|_| Box::new(positional_state_ambiguity::PositionalStateAmbiguity));
-    lint_store.register_late_pass(|_| Box::new(qualified_alignment::QualifiedAlignment));
-    lint_store
-        .register_late_pass(|_| Box::new(qualified_waterui_path::QualifiedWateruiPath::default()));
-    lint_store.register_late_pass(|_| Box::new(redundant_anyview::RedundantAnyview));
-    lint_store.register_late_pass(|_| Box::new(s_macro_in_text::SMacroInText::default()));
-    lint_store.register_late_pass(|_| Box::new(set_with_own_get::SetWithOwnGet));
+        .register_late_lint_pass(Box::new(|_| Box::new(manual_edge_insets::ManualEdgeInsets)));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(manual_identifiable::ManualIdentifiable)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(manual_list_mutation::ManualListMutation)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(manual_muted_foreground::ManualMutedForeground)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(manual_signal_combinator::ManualSignalCombinator)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(manual_signal_zip_op::ManualSignalZipOp)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(needless_anyview::NeedlessAnyview)));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(needless_computed::NeedlessComputed)));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(needless_list_snapshot::NeedlessListSnapshot)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(needless_signal_cast::NeedlessSignalCast)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(needless_signal_clone::NeedlessSignalClone)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(needless_state_wrapper::NeedlessStateWrapper::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(non_reactive_ui_state::NonReactiveUiState)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(normalized_radius_overflow::NormalizedRadiusOverflow)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(on_change_derives_binding::OnChangeDerivesBinding)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(on_tap_on_control::OnTapOnControl)));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(opacity_as_visibility::OpacityAsVisibility)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(positional_state_ambiguity::PositionalStateAmbiguity)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(qualified_alignment::QualifiedAlignment)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(qualified_waterui_path::QualifiedWateruiPath::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(redundant_anyview::RedundantAnyview)));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(s_macro_in_text::SMacroInText::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(set_with_own_get::SetWithOwnGet)));
 
     // `format!(..)` loses its template when lowered to HIR; the early
     // collector keeps the AST `FormatArgs` so the late pass can rebuild a
     // `text!(..)` suggestion from it.
     let format_args = clippy_utils::macros::FormatArgsStorage::default();
-    lint_store.register_early_pass({
+    lint_store.register_early_lint_pass(Box::new({
         let format_args = format_args.clone();
         move || Box::new(format_args::FormatArgsCollector::new(format_args.clone()))
-    });
-    lint_store.register_late_pass({
+    }));
+    lint_store.register_late_lint_pass(Box::new({
         let format_args = format_args.clone();
         move |_| Box::new(format_in_text::FormatInText::new(format_args.clone()))
-    });
-    lint_store.register_late_pass({
+    }));
+    lint_store.register_late_lint_pass(Box::new({
         let format_args = format_args.clone();
         move |_| {
             Box::new(signal_get_in_view::SignalGetInView::new(
                 format_args.clone(),
             ))
         }
-    });
-    lint_store.register_late_pass({
+    }));
+    lint_store.register_late_lint_pass(Box::new({
         let format_args = format_args.clone();
         move |_| Box::new(manual_text_map::ManualTextMap::new(format_args.clone()))
-    });
-    lint_store.register_late_pass({
+    }));
+    lint_store.register_late_lint_pass(Box::new({
         let format_args = format_args.clone();
         move |_| {
             Box::new(manual_string_signal::ManualStringSignal::new(
                 format_args.clone(),
             ))
         }
-    });
-    lint_store.register_late_pass({
+    }));
+    lint_store.register_late_lint_pass(Box::new({
         let text_keys = text_keys.clone();
         move |_| {
             Box::new(missing_translation::MissingTranslation::new(
                 text_keys.clone(),
             ))
         }
-    });
-    lint_store.register_late_pass(|_| Box::new(spacer_in_zstack::SpacerInZstack));
-    lint_store.register_late_pass(|_| Box::new(spawn_local_in_app::SpawnLocalInApp::default()));
-    lint_store.register_late_pass(|_| {
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| Box::new(spacer_in_zstack::SpacerInZstack)));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(spawn_local_in_app::SpawnLocalInApp::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(state_created_in_rebuilt_scope::StateCreatedInRebuiltScope)
-    });
-    lint_store.register_late_pass(|_| Box::new(tappable_without_role::TappableWithoutRole));
-    lint_store.register_late_pass(|_| Box::new(task_handle_dropped::TaskHandleDropped));
-    lint_store.register_late_pass(|_| Box::new(thread_sleep_in_test::ThreadSleepInTest::default()));
-    lint_store.register_late_pass(|_| Box::new(typed_binding_constructor::TypedBindingConstructor));
-    lint_store.register_late_pass(|_| Box::new(unwrap_in_signal_map::UnwrapInSignalMap::default()));
-    lint_store.register_late_pass(|_| Box::new(verbatim_text_literal::VerbatimTextLiteral));
-    lint_store.register_late_pass(|_| Box::new(watch_for_reactive_value::WatchForReactiveValue));
-    lint_store.register_late_pass(|_| Box::new(watch_ignores_value::WatchIgnoresValue));
-    lint_store.register_late_pass(|_| Box::new(watch_over_collection::WatchOverCollection));
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(tappable_without_role::TappableWithoutRole)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(task_handle_dropped::TaskHandleDropped)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(thread_sleep_in_test::ThreadSleepInTest::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(typed_binding_constructor::TypedBindingConstructor)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(unwrap_in_signal_map::UnwrapInSignalMap::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(verbatim_text_literal::VerbatimTextLiteral)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(watch_for_reactive_value::WatchForReactiveValue)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(watch_ignores_value::WatchIgnoresValue)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(watch_over_collection::WatchOverCollection)
+    }));
 
     for group in Group::ALL {
         lint_store.register_group(

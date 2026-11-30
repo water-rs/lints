@@ -1,14 +1,14 @@
 use clippy_utils::res::{MaybeDef, MaybeResPath};
 use rustc_ast::Mutability;
 use rustc_data_structures::fx::FxHashMap;
+use rustc_hir::HirId;
 use rustc_hir::def::{DefKind, Res};
-use rustc_hir::hir_id::HirId;
-use rustc_hir::intravisit::{self, Visitor, nested_filter};
+use rustc_hir::intravisit::{self, Visitor};
 use rustc_hir::{Closure, Expr, ExprKind, ImplPolarity, Item, ItemKind, QPath};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::hir::place::PlaceBase;
 use rustc_middle::ty::{Ty, TyKind};
-use rustc_session::declare_lint_pass;
 use rustc_span::{Span, sym};
 
 use crate::def_path::def_path_eq;
@@ -158,7 +158,7 @@ struct HandlerBody<'a, 'tcx> {
 }
 
 impl<'tcx> Visitor<'tcx> for HandlerBody<'_, 'tcx> {
-    type NestedFilter = nested_filter::None;
+    type NestedFilter = intravisit::IgnoreNested;
 
     fn visit_expr(&mut self, expr: &'tcx Expr<'tcx>) {
         match expr.kind {
@@ -185,7 +185,7 @@ impl<'tcx> Visitor<'tcx> for HandlerBody<'_, 'tcx> {
                 ) => self.hits.push((expr.span, "static mut".into())),
                 // `thread_local!` items resolve as `const`s; their type is
                 // `LocalKey<T>` — the handle every read or write goes through.
-                Res::Def(DefKind::Static { .. } | DefKind::Const { .. }, did)
+                Res::Def(DefKind::Static { .. } | DefKind::Const, did)
                     if self
                         .cx
                         .tcx

@@ -3,8 +3,8 @@ use clippy_utils::res::MaybeResPath;
 use clippy_utils::visitors::{Descend, for_each_expr};
 use rustc_hir::{Expr, ExprKind, HirId};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{Ty, TypeckResults};
-use rustc_session::declare_lint_pass;
 use rustc_span::Symbol;
 use std::ops::ControlFlow;
 
@@ -114,7 +114,7 @@ impl<'tcx> LateLintPass<'tcx> for CollectionItemSnapshot {
             .pat
             .each_binding(|_, hir_id, _, _| bindings.push(hir_id));
         let signal_dids = lookup_path_str(cx.tcx, PathNS::Type, SIGNAL);
-        for_each_expr(cx, body.value, |expr| {
+        for_each_expr(cx.tcx, body.value, |expr| {
             if expr.span.from_expansion() {
                 return ControlFlow::<(), Descend>::Continue(Descend::Yes);
             }

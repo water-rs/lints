@@ -1,11 +1,11 @@
 use clippy_utils::eq_expr_value;
-use clippy_utils::source::SpanRangeExt;
+use clippy_utils::source::SpanExt;
 use clippy_utils::visitors::{Descend, for_each_expr};
 use rustc_errors::Applicability;
 use rustc_hir::{Expr, ExprKind, Mutability};
 use rustc_lint::{LateContext, LateLintPass};
+use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::{AssocContainer, TyKind};
-use rustc_session::declare_lint_pass;
 use rustc_span::{BytePos, Pos, Span, SyntaxContext, def_id::DefId};
 use std::ops::ControlFlow;
 
@@ -115,7 +115,7 @@ fn args_use_place<'tcx>(
     place: &Expr<'_>,
 ) -> bool {
     args.iter().any(|arg| {
-        for_each_expr(cx, arg, |e| {
+        for_each_expr(cx.tcx, arg, |e| {
             if eq_expr_value(cx, ctxt, e, place) {
                 ControlFlow::Break(())
             } else {
@@ -196,7 +196,7 @@ fn report(cx: &LateContext<'_>, clone_call: &Expr<'_>, inner: &Expr<'_>, msg: St
 /// deletes just `.clone()` and `(x)` survives. Anything else (whitespace,
 /// a comment inside the call) gets the diagnostic without a suggestion.
 fn clone_suffix(cx: &LateContext<'_>, clone_call: &Expr<'_>, inner: &Expr<'_>) -> Option<Span> {
-    let snip = clone_call.span.get_source_text(cx)?;
+    let snip = clone_call.span.get_text(cx)?;
     if inner.span.hi() < clone_call.span.lo() || inner.span.hi() > clone_call.span.hi() {
         return None;
     }
