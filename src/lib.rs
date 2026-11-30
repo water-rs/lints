@@ -149,7 +149,6 @@ mod needless_signal_cast;
 mod needless_signal_clone;
 mod needless_state_wrapper;
 mod non_reactive_ui_state;
-mod normalized_radius_overflow;
 mod on_change_derives_binding;
 mod on_tap_on_control;
 mod opacity_as_visibility;
@@ -224,7 +223,6 @@ const LINTS: &[&LintInfo] = &[
     &needless_signal_clone::LINT_INFO,
     &needless_state_wrapper::LINT_INFO,
     &non_reactive_ui_state::LINT_INFO,
-    &normalized_radius_overflow::LINT_INFO,
     &on_change_derives_binding::LINT_INFO,
     &on_tap_on_control::LINT_INFO,
     &opacity_as_visibility::LINT_INFO,
@@ -353,9 +351,6 @@ pub fn register_lints(sess: &rustc_session::Session, lint_store: &mut LintStore)
     }));
     lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(non_reactive_ui_state::NonReactiveUiState)
-    }));
-    lint_store.register_late_lint_pass(Box::new(|_| {
-        Box::new(normalized_radius_overflow::NormalizedRadiusOverflow)
     }));
     lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(on_change_derives_binding::OnChangeDerivesBinding)
