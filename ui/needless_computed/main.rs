@@ -1,13 +1,13 @@
 //! `needless_computed` fixture: `.computed()`/`.into_computed()`/
 //! `Computed::new(..)` whose result only reaches parameters that accept any
-//! signal (`IntoComputed`/`IntoSignal`/`Signal`/`IntoSignalF32`) warn —
+//! signal (`IntoSignal`/`Signal`/`IntoSignalF32`) warn —
 //! directly (`MachineApplicable`) or through a `let`/`Option` whose every
 //! use is one (`MaybeIncorrect`). Erasures stored in fields, returned from
 //! `-> Computed<T>` functions, unified across branches, or consumed by
 //! non-signal positions stay silent.
 
 use waterui::prelude::*;
-use waterui::signal::IntoComputed;
+use waterui::signal::IntoSignal;
 
 /// A `Computed` field — the erasure is needed to name the concrete type.
 struct Panel {
@@ -32,7 +32,7 @@ fn main() {
     let flag = Binding::bool(false);
     let count = Binding::i32(3);
 
-    // Fires — `.disabled` takes `impl IntoComputed<bool>`.
+    // Fires — `.disabled` takes `impl IntoSignal<bool>`.
     let _ = text("a").disabled(flag.not().computed());
 
     // Fires — `.opacity` takes `impl IntoSignalF32`, which any numeric
@@ -45,7 +45,7 @@ fn main() {
     let _ = text!("{n}", n = count.map(|v| v * 2).computed());
 
     // Fires — `Option::map` wraps the erasure; the `if let` binding's only
-    // use is an `IntoComputed` argument.
+    // use is an `IntoSignal` argument.
     let channel: Option<u32> = Some(3);
     let unavailable = channel.map(|_| flag.not().computed());
     if let Some(d) = unavailable {
@@ -55,13 +55,13 @@ fn main() {
     // Fires — `Some(..)` wraps the erasure; a `match` arm destructure.
     let boxed = Some(flag.not().computed());
     match boxed {
-        Some(d) if flag.get() => {
+        Some(d) if flag.snapshot() => {
             let _ = text("a").disabled(d);
         }
         _ => {}
     }
 
-    // Fires — `let`-bound, used once at an `IntoComputed` parameter.
+    // Fires — `let`-bound, used once at an `IntoSignal` parameter.
     let d = flag.not().computed();
     let _ = text("a").disabled(d);
 
@@ -70,7 +70,7 @@ fn main() {
 
     // Fires — `into_computed` is the trait spelling of it (UFCS pins the
     // output type).
-    let _ = text("a").disabled(IntoComputed::<bool>::into_computed(flag.not()));
+    let _ = text("a").disabled(IntoSignal::<bool>::into_computed(flag.not()));
 
     // Fires — every use of `shared` reaches a signal-accepting parameter,
     // one through `.clone()`.
@@ -80,38 +80,38 @@ fn main() {
 
     // Fires — `read`'s only use is a `&self` `Signal` method.
     let read = flag.not().computed();
-    let _ = read.get();
+    let _ = read.snapshot();
 
     // Silent — the erasure is stored in a `Computed` field.
     let panel = Panel {
         dim: count.map(|v| v as f32).computed(),
     };
-    let _ = panel.dim.get();
+    let _ = panel.dim.snapshot();
 
     // Silent — `produce` declares `-> Computed<bool>`.
     let _ = produce(&flag);
 
     // Silent — the `if`/`else` branches unify on `Computed<bool>`.
-    let sel = if flag.get() {
+    let sel = if flag.snapshot() {
         flag.computed()
     } else {
         count.map(|v| v.is_positive()).computed()
     };
-    let _ = sel.get();
+    let _ = sel.snapshot();
 
     // Silent — `Computed::constant` has no source signal.
     let _ = Computed::constant(true);
 
     // Fires — `get` is a `&self` `Signal` method returning `Self::Output`,
-    // which the erasure pins to `f32`; `level.get()` reads the same value.
+    // which the erasure pins to `f32`; `level.snapshot()` reads the same value.
     let level = Binding::f32(0.5);
-    let _ = level.computed().get();
+    let _ = level.computed().snapshot();
 
     // Fires — `reused` is read again after the erasure, so the fix clones
     // rather than moves it.
     let reused = Binding::bool(false);
     let _ = text("a").disabled(reused.computed());
-    let _ = reused.get();
+    let _ = reused.snapshot();
 
     // Fires — a field place cannot move out of `toggle`; the fix clones it.
     let toggle = Toggle {
@@ -128,7 +128,7 @@ fn main() {
     // `disabled`, and `x` is read again, so the fix clones.
     let x = Binding::bool(true);
     let _ = text("a").disabled(SignalExt::computed(&x));
-    let _ = x.get();
+    let _ = x.snapshot();
 
     // Fires, demoted — a comment inside the deleted span would be lost.
     let _ = text("a").disabled(

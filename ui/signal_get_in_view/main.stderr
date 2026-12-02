@@ -23,136 +23,136 @@ LL -     let count: Binding<i32> = binding(3_i32);
 LL +     let count = Binding::i32(3);
    |
 
-error: `.get()` reads the signal once; the view will never update
+error: `.snapshot()` reads the signal once; the view will never update
   --> $DIR/main.rs:40:35
    |
-LL |     let _ = text("hello").opacity(fade.get());
-   |                                   ^^^^^^^^^^
+LL |     let _ = text("hello").opacity(fade.snapshot());
+   |                                   ^^^^^^^^^^^^^^^
    |
    = note: `#[deny(signal_get_in_view)]` on by default
 help: pass the signal itself so the view can subscribe to updates
    |
-LL -     let _ = text("hello").opacity(fade.get());
+LL -     let _ = text("hello").opacity(fade.snapshot());
 LL +     let _ = text("hello").opacity(fade.clone());
    |
 
-error: `.get()` reads the signal once; the view will never update
+error: `.snapshot()` reads the signal once; the view will never update
   --> $DIR/main.rs:42:35
    |
-LL |     let _ = text("hello").opacity(fade.computed().get());
-   |                                   ^^^^^^^^^^^^^^^^^^^^^
+LL |     let _ = text("hello").opacity(fade.computed().snapshot());
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
 help: pass the signal itself so the view can subscribe to updates
    |
-LL -     let _ = text("hello").opacity(fade.computed().get());
+LL -     let _ = text("hello").opacity(fade.computed().snapshot());
 LL +     let _ = text("hello").opacity(fade.computed().clone());
    |
 
 warning: this `computed()` erases a signal that every consumer already accepts
   --> $DIR/main.rs:42:35
    |
-LL |     let _ = text("hello").opacity(fade.computed().get());
+LL |     let _ = text("hello").opacity(fade.computed().snapshot());
    |                                   ^^^^-----------
    |                                       |
    |                                       help: drop the `.computed()`
    |
    = note: `#[warn(needless_computed)]` on by default
 
-error: `.get()` reads the signal once; the view will never update
+error: `.snapshot()` reads the signal once; the view will never update
   --> $DIR/main.rs:44:32
    |
-LL |     let _ = text(format!("{}", count.get()));
-   |             -------------------^^^^^^^^^^^-- help: use `text!` so the placeholders subscribe to the signals: `text!("{count}")`
+LL |     let _ = text(format!("{}", count.snapshot()));
+   |             -------------------^^^^^^^^^^^^^^^^-- help: use `text!` so the placeholders subscribe to the signals: `text!("{count}")`
 
-error: `.get()` reads the signal once; the view will never update
+error: `.snapshot()` reads the signal once; the view will never update
   --> $DIR/main.rs:46:18
    |
-LL |     let _ = text(count.get().to_string());
-   |                  ^^^^^^^^^^^
+LL |     let _ = text(count.snapshot().to_string());
+   |                  ^^^^^^^^^^^^^^^^
    |
    = help: pass the signal itself so the view can subscribe to updates
 
-error: `.get()` reads the signal once; the view will never update
+error: `.snapshot()` reads the signal once; the view will never update
   --> $DIR/main.rs:48:20
    |
-LL |     let _ = button(name.get());
-   |                    ^^^^^^^^^^
+LL |     let _ = button(name.snapshot());
+   |                    ^^^^^^^^^^^^^^^
    |
 help: pass the signal itself so the view can subscribe to updates
    |
-LL -     let _ = button(name.get());
+LL -     let _ = button(name.snapshot());
 LL +     let _ = button(name.clone());
    |
 
-error: `.get()` reads the signal once; the view will never update
+error: `.snapshot()` reads the signal once; the view will never update
   --> $DIR/main.rs:50:35
    |
-LL |     let _ = text("hello").opacity(fade.get() as f64);
-   |                                   ^^^^^^^^^^
+LL |     let _ = text("hello").opacity(fade.snapshot() as f64);
+   |                                   ^^^^^^^^^^^^^^^
    |
    = help: pass the signal itself so the view can subscribe to updates
 
-error: `.get()` reads the signal once; the view will never update
+error: `.snapshot()` reads the signal once; the view will never update
   --> $DIR/main.rs:52:35
    |
-LL |     let _ = text("hello").opacity(fade.get() * 2.0);
-   |                                   ^^^^^^^^^^
+LL |     let _ = text("hello").opacity(fade.snapshot() * 2.0);
+   |                                   ^^^^^^^^^^^^^^^
    |
    = help: pass the signal itself so the view can subscribe to updates
 
-error: `.get()` reads the signal once; the view will never update
+error: `.snapshot()` reads the signal once; the view will never update
   --> $DIR/main.rs:54:39
    |
-LL |     let _ = text(Into::<String>::into(name.get()));
-   |                                       ^^^^^^^^^^
+LL |     let _ = text(Into::<String>::into(name.snapshot()));
+   |                                       ^^^^^^^^^^^^^^^
    |
    = help: pass the signal itself so the view can subscribe to updates
 
-error: `.get()` reads the signal once; the view will never update
-  --> $DIR/main.rs:56:35
+error: `.snapshot()` reads the signal once; the view will never update
+  --> $DIR/main.rs:57:16
    |
-LL |     let _ = text(Wrapped { value: name.get() });
-   |                                   ^^^^^^^^^^
+LL |         value: name.snapshot(),
+   |                ^^^^^^^^^^^^^^^
    |
    = help: pass the signal itself so the view can subscribe to updates
 
-error: `.get()` reads the signal once; the view will never update
-  --> $DIR/main.rs:58:26
+error: `.snapshot()` reads the signal once; the view will never update
+  --> $DIR/main.rs:60:26
    |
-LL |     let _ = takes_signal(fade.get());
-   |                          ^^^^^^^^^^
+LL |     let _ = takes_signal(fade.snapshot());
+   |                          ^^^^^^^^^^^^^^^
    |
 help: pass the signal itself so the view can subscribe to updates
    |
-LL -     let _ = takes_signal(fade.get());
+LL -     let _ = takes_signal(fade.snapshot());
 LL +     let _ = takes_signal(fade.clone());
    |
 
-error: `.get()` reads the signal once; the view will never update
-  --> $DIR/main.rs:60:28
+error: `.snapshot()` reads the signal once; the view will never update
+  --> $DIR/main.rs:63:28
    |
-LL |     let _ = takes_computed(count.get());
-   |                            ^^^^^^^^^^^
+LL |     let _ = takes_computed(count.snapshot());
+   |                            ^^^^^^^^^^^^^^^^
    |
 help: pass the signal itself so the view can subscribe to updates
    |
-LL -     let _ = takes_computed(count.get());
+LL -     let _ = takes_computed(count.snapshot());
 LL +     let _ = takes_computed(count.clone());
    |
 
-error: `.get()` reads the signal once; the view will never update
-  --> $DIR/main.rs:63:26
+error: `.snapshot()` reads the signal once; the view will never update
+  --> $DIR/main.rs:66:26
    |
-LL |     let _ = AnyView::new(title.get());
-   |                          ^^^^^^^^^^^
+LL |     let _ = AnyView::new(title.snapshot());
+   |                          ^^^^^^^^^^^^^^^^
    |
    = help: pass the signal itself so the view can subscribe to updates
 
-error: `.get()` reads the signal once; the view will never update
-  --> $DIR/main.rs:66:33
+error: `.snapshot()` reads the signal once; the view will never update
+  --> $DIR/main.rs:69:33
    |
-LL |     let _ = AnyViewBuilder::new(builder.get());
-   |                                 ^^^^^^^^^^^^^
+LL |     let _ = AnyViewBuilder::new(builder.snapshot());
+   |                                 ^^^^^^^^^^^^^^^^^^
    |
    = help: pass the signal itself so the view can subscribe to updates
 

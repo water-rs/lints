@@ -113,25 +113,19 @@ LL |     let _ = scroll(AnyView::new(text("a")));
    |                    ^^^^^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("a")`
 
 warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:142:20
-   |
-LL |     let _ = scroll(text("a").anyview());
-   |                    ^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("a")`
-
-warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:144:24
+  --> $DIR/main.rs:142:24
    |
 LL |     let _ = takes_view(AnyView::new(text("a")));
    |                        ^^^^^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("a")`
 
 warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:147:21
+  --> $DIR/main.rs:145:21
    |
 LL |     let _ = vstack((AnyView::new(text("a")), text("b")));
    |                     ^^^^^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("a")`
 
 warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:150:20
+  --> $DIR/main.rs:148:20
    |
 LL |     let _ = vstack([AnyView::new(text("a")), AnyView::new(text("b"))]);
    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -143,48 +137,36 @@ LL +     let _ = vstack([text("a"), text("b")]);
    |
 
 warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:152:42
+  --> $DIR/main.rs:150:42
    |
 LL |     let _ = when(Binding::bool(true), || AnyView::new(text("a")));
    |                                          ^^^^^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("a")`
 
 warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:158:20
+  --> $DIR/main.rs:156:20
    |
 LL |             return AnyView::new(text("a"));
    |                    ^^^^^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("a")`
 
 warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:160:9
+  --> $DIR/main.rs:158:9
    |
 LL |         AnyView::new(text("b"))
    |         ^^^^^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("b")`
 
 warning: this `AnyView` is erased a second time
-  --> $DIR/main.rs:163:13
+  --> $DIR/main.rs:163:20
    |
-LL |     let _ = AnyView::new(text("a")).anyview();
-   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: drop the second wrapper: `AnyView::new(text("a"))`
+LL |     let _ = scroll(AnyView::new(v));
+   |                    ^^^^^^^^^^^^^^^ help: drop the second wrapper: `v`
    |
    = note: `#[warn(redundant_anyview)]` on by default
 
 warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:163:13
-   |
-LL |     let _ = AnyView::new(text("a")).anyview();
-   |             ^^^^^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("a")`
-
-warning: this `AnyView` is erased a second time
-  --> $DIR/main.rs:167:20
-   |
-LL |     let _ = scroll(AnyView::new(v));
-   |                    ^^^^^^^^^^^^^^^ help: drop the second wrapper: `v`
-
-warning: erasing to `AnyView` is unnecessary — the position already accepts `impl View`
-  --> $DIR/main.rs:171:31
+  --> $DIR/main.rs:167:31
    |
 LL |     let _ = text("a").overlay(AnyView::new(text("b")));
    |                               ^^^^^^^^^^^^^^^^^^^^^^^ help: drop the `AnyView` wrapper: `text("b")`
 
-warning: 21 warnings emitted
+warning: 18 warnings emitted
 

@@ -1,5 +1,5 @@
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:18:27
+  --> $DIR/main.rs:14:27
    |
 LL |     let a: Binding<i32> = binding(0);
    |                           ^^^^^^^^^^
@@ -12,7 +12,7 @@ LL +     let a = Binding::i32(0);
    |
 
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:19:27
+  --> $DIR/main.rs:15:27
    |
 LL |     let b: Binding<i32> = binding(1);
    |                           ^^^^^^^^^^
@@ -24,7 +24,7 @@ LL +     let b = Binding::i32(1);
    |
 
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:20:31
+  --> $DIR/main.rs:16:31
    |
 LL |     let flag: Binding<bool> = binding(false);
    |                               ^^^^^^^^^^^^^^
@@ -36,7 +36,7 @@ LL +     let flag = Binding::bool(false);
    |
 
 warning: two `State<waterui::Binding<i32>>` parameters bind to `.state(..)` calls by position
-  --> $DIR/main.rs:25:55
+  --> $DIR/main.rs:21:55
    |
 LL |             |State(x): State<Binding<i32>>, State(y): State<Binding<i32>>| {
    |                        -------------------            ^^^^^^^^^^^^^^^^^^^ binds to the second `.state(&..)` of type `waterui::Binding<i32>`, whichever that is
@@ -47,7 +47,7 @@ LL |             |State(x): State<Binding<i32>>, State(y): State<Binding<i32>>| 
    = note: `#[warn(positional_state_ambiguity)]` on by default
 
 warning: two `State<waterui::Binding<i32>>` parameters bind to `.state(..)` calls by position
-  --> $DIR/main.rs:34:32
+  --> $DIR/main.rs:30:32
    |
 LL | fn both(State(a): State<Binding<i32>>, State(b): State<Binding<i32>>) {
    |                   -------------------            ------------------- binds to the second `.state(&..)` of type `waterui::Binding<i32>`, whichever that is
@@ -61,7 +61,7 @@ LL |     let _ = button("y").action(both).state(&a).state(&b);
    = help: put both values in one `Clone` struct and inject it once with `.state(&app)`; take `State(app): State<App>`
 
 warning: two `State<waterui::Binding<i32>>` parameters bind to `.state(..)` calls by position
-  --> $DIR/main.rs:41:24
+  --> $DIR/main.rs:37:24
    |
 LL |             |State(x): State<Binding<i32>>,
    |                        ------------------- the first `State<waterui::Binding<i32>>` parameter

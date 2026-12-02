@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-waterui = { version = "0.4.1", default-features = false }
+waterui = { version = "0.5.2", default-features = false, features = ["toggle", "slider", "stepper", "text-field", "list", "menu", "picker", "navigation"] }
 
 [[bin]]
 name = "on_tap_on_control"

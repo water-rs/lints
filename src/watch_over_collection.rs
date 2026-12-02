@@ -32,7 +32,7 @@ declare_waterui_lint! {
     /// Use instead:
     ///
     /// ```rust,ignore
-    /// Lazy::for_each(list, |item| ..)
+    /// VStack::for_each(list, |item| ..)
     /// ```
     pub WATCH_OVER_COLLECTION,
     suspicious,
@@ -42,13 +42,13 @@ declare_waterui_lint! {
 declare_lint_pass!(WatchOverCollection => [WATCH_OVER_COLLECTION]);
 
 /// `nami_core::collection::Collection` — `Vec`, `&'static [T]`, `[T; N]`,
-/// `Rc<[T]>`, `Box`/`Rc` of a collection, `nami::collection::List`, and
+/// `Rc<[T]>`, `Box`/`Rc` of a collection, `nami::collection::StateList`, and
 /// `SignalCollection` all implement it, so one trait check covers every
 /// collection shape.
 const COLLECTION: &str = "nami_core::collection::Collection";
 
 const MESSAGE: &str = "this `watch` rebuilds every row whenever the collection changes";
-const HELP: &str = "render a changing set of views over a reactive collection: `Lazy::for_each(list, |item| ..)`, `List::for_each`, or `VStack::for_each` with `reactive::collection::List<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal";
+const HELP: &str = "render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal";
 
 impl<'tcx> LateLintPass<'tcx> for WatchOverCollection {
     fn check_expr(&mut self, cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) {

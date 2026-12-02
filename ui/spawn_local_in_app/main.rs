@@ -5,7 +5,7 @@
 
 #![allow(dead_code)]
 
-use waterui::app::App;
+use waterui::app::{App, Windows};
 use waterui::prelude::*;
 use waterui::task::spawn_local;
 
@@ -23,7 +23,7 @@ fn uncalled() {
 fn content() -> impl View {
     // Silent — the `.task` future runs after the runner installs the local
     // executor.
-    let _ = text("a").task(async {
+    let _ = text("a").task(|| async {
         spawn_local(async {}).detach();
     });
     // Silent — a handler body runs at event time, not during construction.
@@ -32,12 +32,12 @@ fn content() -> impl View {
     })
 }
 
-pub fn app(env: Environment) -> App {
+pub fn app(env: Environment) -> App<impl Windows> {
     // Fires — this `spawn_local` runs before the runner installs the local
     // executor.
     spawn_local(async {}).detach();
     // Silent — inside a `.task` future lexically contained in `app`.
-    let _ = text("a").task(async {
+    let _ = text("a").task(|| async {
         spawn_local(async {}).detach();
     });
     // Silent — inside a handler closure lexically contained in `app`.
@@ -45,7 +45,7 @@ pub fn app(env: Environment) -> App {
         spawn_local(async {}).detach();
     });
     seed_demo();
-    App::new(content, env)
+    App::new(env).window(Window::new("", content))
 }
 
 fn main() {}

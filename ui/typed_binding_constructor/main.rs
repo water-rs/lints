@@ -31,7 +31,7 @@ fn main() {
         total: Binding::container(0),
         index: Binding::container(0),
     };
-    let _ = counters.total.get() + counters.index.get() as u64;
+    let _ = counters.total.snapshot() + counters.index.snapshot() as u64;
 
     // Fires: `T` is fixed by the function parameter.
     consume(binding(0));

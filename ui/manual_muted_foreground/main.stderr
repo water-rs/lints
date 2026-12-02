@@ -9,8 +9,8 @@ LL |     let _ = text("a").foreground(MutedForeground);
 warning: `.foreground(MutedForeground)` restates `.muted()`
   --> $DIR/main.rs:14:22
    |
-LL |     let _ = text("a").foreground(theme_color::MutedForeground);
-   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `.muted()`: `.muted()`
+LL |     let _ = text("a").foreground(theme::color::MutedForeground);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `.muted()`: `.muted()`
 
 warning: `.foreground(MutedForeground)` restates `.muted()`
   --> $DIR/main.rs:16:22

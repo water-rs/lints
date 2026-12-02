@@ -55,7 +55,7 @@ pub(crate) const RESULT_ADAPTERS: &[&[&str]] = &[
         "nami",
         "reactive_core",
         "signal",
-        "IntoComputed",
+        "IntoSignal",
         "into_computed",
     ],
 ];

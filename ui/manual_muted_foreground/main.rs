@@ -10,8 +10,8 @@ macro_rules! header {
 fn main() {
     // Fires: the bare token.
     let _ = text("a").foreground(MutedForeground);
-    // Fires: the prelude's `theme_color` module alias.
-    let _ = text("a").foreground(theme_color::MutedForeground);
+    // Fires: the prelude's `theme::color` module path.
+    let _ = text("a").foreground(theme::color::MutedForeground);
     // Fires: the fully qualified path.
     let _ = text("a").foreground(waterui::theme::color::MutedForeground);
     // Fires: mid-chain — only the `.foreground(..)` tail is rewritten.

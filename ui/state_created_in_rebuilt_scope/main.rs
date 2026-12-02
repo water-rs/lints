@@ -1,6 +1,6 @@
 //! `state_created_in_rebuilt_scope` / `state_created_in_row_builder` fixture:
 //! reactive-state constructors inside `watch`, `when`, `.otherwise`, and
-//! `Lazy::for_each` closures warn; state owned outside and moved in, a
+//! `VStack::for_each` closures warn; state owned outside and moved in, a
 //! constructor inside a nested `action` handler, a `.clone()` of an existing
 //! binding, and top-level constructors stay silent.
 
@@ -8,9 +8,8 @@
 #![warn(state_created_in_row_builder)]
 
 use waterui::Identifiable;
-use waterui::component::lazy::Lazy;
 use waterui::prelude::*;
-use waterui::reactive::collection::{Collection, List as ReactiveList};
+use waterui::reactive::collection::StateList as ReactiveList;
 use waterui::widget::condition::when;
 
 #[derive(Identifiable, Clone)]
@@ -53,7 +52,7 @@ fn main() {
 
     // Fires — `ReactiveList::from` inside `Dynamic::watch`.
     let _ = Dynamic::watch(count.clone(), |v| {
-        let items = ReactiveList::from(vec![1]);
+        let items = ReactiveList::from(vec![Item { id: 1 }]);
         vstack((
             text(items.len().to_string()),
             match v {
@@ -64,8 +63,8 @@ fn main() {
     });
 
     // Fires (`state_created_in_row_builder`) — `binding` inside the
-    // `Lazy::for_each` row builder.
-    let _ = Lazy::for_each(list, |item| {
+    // `VStack::for_each` row builder.
+    let _ = VStack::for_each(list, |item| {
         let selected: Binding<bool> = binding(false);
         text(item.id.to_string()).visible(selected)
     });

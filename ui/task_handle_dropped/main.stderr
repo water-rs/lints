@@ -1,5 +1,5 @@
 error: this task handle is dropped at once, cancelling the task
-  --> $DIR/main.rs:21:5
+  --> $DIR/main.rs:22:5
    |
 LL |     spawn_local(async {});
    |     ---------------------^
@@ -10,7 +10,7 @@ LL |     spawn_local(async {});
    = note: `#[deny(task_handle_dropped)]` on by default
 
 error: this task handle is dropped at once, cancelling the task
-  --> $DIR/main.rs:24:5
+  --> $DIR/main.rs:25:5
    |
 LL |     let _ = spawn_local(async {});
    |     ^^^^^^^^---------------------^
@@ -19,7 +19,7 @@ LL |     let _ = spawn_local(async {});
    |     help: detach the task so it runs to completion: `spawn_local(async {}).detach();`
 
 error: this task handle is dropped at once, cancelling the task
-  --> $DIR/main.rs:26:5
+  --> $DIR/main.rs:27:5
    |
 LL |     let _t = spawn(async { 1 });
    |     ^^^^^^^^^------------------^
@@ -29,7 +29,7 @@ LL |     let _t = spawn(async { 1 });
    = help: `.await` the handle, keep it alive for as long as the task should run, or `.detach()` it
 
 error: this task handle is dropped at once, cancelling the task
-  --> $DIR/main.rs:28:5
+  --> $DIR/main.rs:29:5
    |
 LL |     let _handle = spawn_local(async {});
    |     ^^^^^^^^^^^^^^---------------------^

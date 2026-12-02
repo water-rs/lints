@@ -1,6 +1,6 @@
-//! Detection of `Signal::get`/`Binding::get` snapshot reads — a `.get()`
-//! that resolves to one of `SNAPSHOT_GETS` freezes the signal into a plain
-//! value at the point of the call.
+//! Detection of `Signal::snapshot` reads — a `.snapshot()` call that resolves
+//! to `SNAPSHOT_GETS` freezes the signal into a plain value at the point of
+//! the call.
 
 use std::ops::ControlFlow;
 
@@ -21,21 +21,17 @@ use crate::def_path::def_path_eq;
 use crate::param_bounds::{call_def_id, implemented_trait_item};
 
 /// Def paths of the snapshot reads this lint tracks: the `Signal` trait's
-/// `get` (reached through `Computed`, `Map`, `WithMetadata`, `SignalExt`
-/// types, …) and `Binding`'s inherent `get`, which shadows the trait method
-/// in method resolution.
-const SNAPSHOT_GETS: &[&[&str]] = &[
-    &["nami_core", "Signal", "get"],
-    &["nami", "reactive_core", "binding", "Binding", "get"],
-];
+/// `snapshot` (reached through `Binding`, `Computed`, `Map`, `WithMetadata`,
+/// `SignalExt` types, …).
+const SNAPSHOT_GETS: &[&[&str]] = &[&["nami_core", "Signal", "snapshot"]];
 
-/// Whether `expr` is a `x.get()` resolving to `Signal::get` or `Binding::get`.
+/// Whether `expr` is a `x.snapshot()` resolving to `Signal::snapshot`.
 ///
-/// A `computed.get()` call resolves to the method inside `impl Signal for
-/// Computed`, whose def path is `<impl Signal for Computed>::get` — not the
-/// trait's. `AssocContainer::TraitImpl` points back at the implemented trait
-/// item, which normalizes those calls onto `nami_core::Signal::get`. The
-/// inherent `Binding::get` keeps its own `InherentImpl` def path.
+/// A `computed.snapshot()` call resolves to the method inside `impl Signal
+/// for Computed`, whose def path is `<impl Signal for Computed>::snapshot` —
+/// not the trait's. `AssocContainer::TraitImpl` points back at the
+/// implemented trait item, which normalizes those calls onto
+/// `nami_core::Signal::snapshot`.
 pub(crate) fn is_snapshot_get(cx: &LateContext<'_>, expr: &Expr<'_>) -> bool {
     is_snapshot_get_in(cx, cx.typeck_results(), expr)
 }
@@ -106,7 +102,7 @@ pub(crate) fn is_live_signal<'tcx>(
         })
 }
 
-/// The receiver (`x` in `x.get()` / `Signal::get(x)`).
+/// The receiver (`x` in `x.snapshot()` / `Signal::snapshot(x)`).
 pub(crate) fn get_receiver<'tcx>(expr: &'tcx Expr<'tcx>) -> Option<&'tcx Expr<'tcx>> {
     match expr.kind {
         ExprKind::MethodCall(_, receiver, [], _) => Some(receiver),
@@ -115,7 +111,7 @@ pub(crate) fn get_receiver<'tcx>(expr: &'tcx Expr<'tcx>) -> Option<&'tcx Expr<'t
     }
 }
 
-/// Whether `expr` reads `binding` back — a snapshot `.get()` or a
+/// Whether `expr` reads `binding` back — a `Signal::snapshot` or a
 /// `b.get_mut()` guard — nested closures included, with carriers stripped on
 /// the read's receiver so `&b`, `b.clone()`, `state.count` match. A read a
 /// macro wrote (`text!`'s subscription plumbing) is not the user's.

@@ -45,7 +45,7 @@ const LABEL: &str = "screen readers and `waterui-testing` queries find the contr
 const HELP: &str = "give the control its real name; to hide it visually use `Label::new(name, icon).icon_only()` / `.hide_label()` or `LabelDisplayMode::IconOnly`";
 
 /// `waterui_internal::view::ViewExt::a11y_label` — its parameter is
-/// `impl IntoComputed<Str>`, not `IntoLabel`, so the position is matched by
+/// `impl IntoSignal<Str>`, not `IntoLabel`, so the position is matched by
 /// def path rather than by parameter bound.
 const A11Y_LABEL: &[&str] = &["waterui_internal", "view", "ViewExt", "a11y_label"];
 

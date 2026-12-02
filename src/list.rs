@@ -1,4 +1,4 @@
-//! `nami`'s `data::collection::List` — def paths and call-shape helpers
+//! `nami`'s `data::collection::StateList` — def paths and call-shape helpers
 //! shared by the lints that match its `snapshot()`/`replace()` calls.
 
 use rustc_hir::{Expr, ExprKind};
@@ -7,14 +7,14 @@ use rustc_middle::ty::TypeckResults;
 
 use crate::def_path::def_path_eq;
 
-/// `nami::data::collection::List::snapshot` — the inherent `Vec<T>` clone.
-const LIST_SNAPSHOT: &[&str] = &["nami", "data", "collection", "List", "snapshot"];
+/// `nami::data::collection::StateList::snapshot` — the inherent `Vec<T>` clone.
+const LIST_SNAPSHOT: &[&str] = &["nami", "data", "collection", "StateList", "snapshot"];
 
-/// `nami::data::collection::List::replace` — the whole-vector republish that
+/// `nami::data::collection::StateList::replace` — the whole-vector republish that
 /// returns the previous contents.
-const LIST_REPLACE: &[&str] = &["nami", "data", "collection", "List", "replace"];
+const LIST_REPLACE: &[&str] = &["nami", "data", "collection", "StateList", "replace"];
 
-/// `expr` is `x.snapshot()` resolving to `List::snapshot` — returns `x`.
+/// `expr` is `x.snapshot()` resolving to `StateList::snapshot` — returns `x`.
 /// `typeck` must be the `TypeckResults` of the body containing `expr`.
 pub(crate) fn snapshot_receiver<'hir>(
     cx: &LateContext<'hir>,

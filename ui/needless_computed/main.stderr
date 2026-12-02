@@ -57,14 +57,14 @@ LL |     let _ = text("a").disabled(Computed::new(flag.not()));
 warning: this erasure is `SignalExt::computed`
   --> $DIR/main.rs:73:32
    |
-LL |     let _ = text("a").disabled(IntoComputed::<bool>::into_computed(flag.not()));
-   |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the method form: `flag.not().computed()`
+LL |     let _ = text("a").disabled(IntoSignal::<bool>::into_computed(flag.not()));
+   |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the method form: `flag.not().computed()`
 
 warning: this `computed()` erases a signal that every consumer already accepts
   --> $DIR/main.rs:73:32
    |
-LL |     let _ = text("a").disabled(IntoComputed::<bool>::into_computed(flag.not()));
-   |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the signal directly: `flag.not()`
+LL |     let _ = text("a").disabled(IntoSignal::<bool>::into_computed(flag.not()));
+   |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the signal directly: `flag.not()`
 
 warning: this `computed()` erases a signal that every consumer already accepts
   --> $DIR/main.rs:77:18
@@ -85,7 +85,7 @@ LL |     let read = flag.not().computed();
 warning: this `computed()` erases a signal that every consumer already accepts
   --> $DIR/main.rs:108:13
    |
-LL |     let _ = level.computed().get();
+LL |     let _ = level.computed().snapshot();
    |             ^^^^^-----------
    |                  |
    |                  help: drop the `.computed()`

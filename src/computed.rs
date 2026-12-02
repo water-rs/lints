@@ -23,27 +23,28 @@ pub(crate) const COMPUTED_NEW: &[&str] = &[
     "new",
 ];
 
-/// `IntoComputed::into_computed` — the blanket trait form of the erasure.
-pub(crate) const INTO_COMPUTED: &[&str] = &[
+/// `IntoSignal::into_computed` — the blanket trait form of the erasure.
+pub(crate) const INTO_SIGNAL_COMPUTED: &[&str] = &[
     "nami",
     "reactive_core",
     "signal",
-    "IntoComputed",
+    "IntoSignal",
     "into_computed",
 ];
 
 /// `nami_core::Signal` — the trait the erased value must implement.
 /// `SignalExt::computed`/`Computed::new` guarantee it by signature;
-/// `IntoComputed::into_computed` does not — an `impl IntoComputed` receiver
-/// is not a signal, and the trait is free to convert the output (`Output:
-/// From<C::Output>`) — so both are checked in [`erases_signal`].
+/// `IntoSignal::into_computed` does not — an `impl IntoSignal` receiver
+/// or plain constant is not a `Signal`, and the blanket impl can convert
+/// the output (`Output: From<C::Output>`) — so both are checked in
+/// [`erases_signal`].
 pub(crate) const SIGNAL: &str = "nami_core::Signal";
 
 /// `result` is `Computed<T>` where `signal` implements
 /// `Signal<Output = T>` — the erasure `x.computed()` performs. The `Output`
-/// equality rejects `IntoComputed::into_computed` calls that convert the
+/// equality rejects `IntoSignal::into_computed` calls that convert the
 /// value, and the `Signal` check rejects receivers that are only `impl
-/// IntoComputed` (an `impl IntoComputed` parameter is not a signal, and the
+/// IntoSignal` (an `impl IntoSignal` parameter is not a signal, and the
 /// erasure is load-bearing there).
 ///
 /// `expr_ty`, not `expr_ty_adjusted`: a `&self` receiver's adjusted type is

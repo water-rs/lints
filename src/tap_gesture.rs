@@ -10,33 +10,15 @@ use crate::def_path::def_path_eq;
 use crate::param_bounds::{call_def_id, implemented_trait_item};
 
 /// `ViewExt` modifiers that attach a single-tap gesture, matched on the
-/// callee normalized through [`implemented_trait_item`]. The `on_tap_haptic*`
-/// pair is `std`-gated upstream; a linted crate without the feature simply
-/// never resolves them.
-const TAP_METHODS: &[&[&str]] = &[
-    &["waterui_internal", "view", "ViewExt", "on_tap"],
-    &["waterui_internal", "view", "ViewExt", "on_tap_gesture"],
-    &[
-        "waterui_internal",
-        "view",
-        "ViewExt",
-        "on_tap_gesture_count",
-    ],
-    &["waterui_internal", "view", "ViewExt", "on_tap_haptic"],
-    &[
-        "waterui_internal",
-        "view",
-        "ViewExt",
-        "on_tap_haptic_default",
-    ],
-];
+/// callee normalized through [`implemented_trait_item`].
+const TAP_METHODS: &[&[&str]] = &[&["waterui_internal", "view", "ViewExt", "on_tap"]];
 
 /// `ViewExt::gesture` — a tap only when its gesture argument is a
 /// `TapGesture`.
 const GESTURE: &[&str] = &["waterui_internal", "view", "ViewExt", "gesture"];
 
-/// `waterui_core::ui::gesture::TapGesture`.
-const TAP_GESTURE: &[&str] = &["waterui_core", "ui", "gesture", "TapGesture"];
+/// `waterui_interaction::gesture::TapGesture`.
+const TAP_GESTURE: &[&str] = &["waterui_interaction", "gesture", "TapGesture"];
 
 /// Receiver types with an activation of their own — a tap gesture on one
 /// competes with it. The last segment is the name the diagnostic prints.
@@ -47,8 +29,7 @@ const CONTROLS: &[&[&str]] = &[
     &["waterui_controls", "stepper", "Stepper"],
     &["waterui_controls", "text_field", "TextField"],
     &["waterui_controls", "toggle", "Toggle"],
-    &["waterui_form", "picker", "Picker"],
-    &["waterui_internal", "component", "list", "ListItem"],
+    &["waterui_form", "picker", "select", "Picker"],
     &["waterui_navigation", "NavigationLink"],
 ];
 

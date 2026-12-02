@@ -48,27 +48,27 @@ declare_waterui_lint! {
 
 declare_lint_pass!(HardcodedThemeValue => [HARDCODED_THEME_VALUE]);
 
-/// Literal color constructors — `waterui-graphics`' `impl Color`
-/// (`color/mod.rs`) and `impl Srgb` (`color/srgb.rs`).
+/// Literal color constructors — `waterui-color`'s `impl Color` (`lib.rs`)
+/// and `impl Srgb` (`srgb.rs`).
 const COLOR_CTORS: &[&[&str]] = &[
-    &["waterui_graphics", "color", "Color", "srgb"],
-    &["waterui_graphics", "color", "Color", "srgb_f32"],
-    &["waterui_graphics", "color", "Color", "srgb_hex"],
-    &["waterui_graphics", "color", "Color", "srgb_u32"],
-    &["waterui_graphics", "color", "Color", "p3"],
-    &["waterui_graphics", "color", "Color", "oklch"],
-    &["waterui_graphics", "color", "srgb", "Srgb", "new"],
-    &["waterui_graphics", "color", "srgb", "Srgb", "new_u8"],
-    &["waterui_graphics", "color", "srgb", "Srgb", "from_hex"],
-    &["waterui_graphics", "color", "srgb", "Srgb", "from_u32"],
+    &["waterui_color", "Color", "srgb"],
+    &["waterui_color", "Color", "srgb_f32"],
+    &["waterui_color", "Color", "srgb_hex"],
+    &["waterui_color", "Color", "srgb_u32"],
+    &["waterui_color", "Color", "p3"],
+    &["waterui_color", "Color", "oklch"],
+    &["waterui_color", "srgb", "Srgb", "new"],
+    &["waterui_color", "srgb", "Srgb", "new_u8"],
+    &["waterui_color", "srgb", "Srgb", "from_hex"],
+    &["waterui_color", "srgb", "Srgb", "from_u32"],
 ];
 
 /// Literal font-size setters — `waterui-text`'s `impl Text` (`text.rs`),
 /// `impl Font` (`font.rs`), and `impl StyledStr` (`styled.rs`).
 const SIZE_SETTERS: &[&[&str]] = &[
-    &["waterui_text", "text", "Text", "size"],
-    &["waterui_text", "font", "Font", "size"],
-    &["waterui_text", "styled", "StyledStr", "size"],
+    &["waterui_text", "text", "Text", "font_size"],
+    &["waterui_text", "font", "Font", "font_size"],
+    &["waterui_text", "styled", "StyledStr", "font_size"],
 ];
 
 /// `View::body` — an impl item whose trait item is this method is a view
@@ -76,8 +76,8 @@ const SIZE_SETTERS: &[&[&str]] = &[
 const VIEW_BODY: &[&str] = &["waterui_core", "ui", "view", "View", "body"];
 
 const COLOR_MSG: &str = "a literal color in view code does not adapt to the color scheme";
-const COLOR_HELP: &str = "use a theme token — `ForegroundColor`, `BackgroundColor`, \
-    `SurfaceColor`, `AccentColor`, `MutedForegroundColor` from `waterui::graphics::color` — \
+const COLOR_HELP: &str = "use a theme token — `Foreground`, `Background`, \
+    `Surface`, `Accent`, `MutedForeground` from `waterui::theme::color` — \
     or lift a brand color to a named constant";
 const SIZE_MSG: &str = "a literal font size in view code does not follow the typography scale";
 const SIZE_HELP: &str = "use a semantic font — `.font(Title)`, `.font(Body)`, `.font(Caption)`, \

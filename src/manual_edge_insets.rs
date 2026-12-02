@@ -1,9 +1,9 @@
 //! `manual_edge_insets` — an `EdgeInsets` constructor passed straight to an
-//! `impl Into<EdgeInsets>`/`impl IntoComputed<EdgeInsets>` parameter restates
+//! `impl Into<EdgeInsets>`/`impl IntoSignal<EdgeInsets>` parameter restates
 //! a conversion the parameter performs itself.
 //!
 //! The `symmetric` → `(vertical, horizontal)` rewrite has one subtlety at an
-//! `IntoComputed` position: the pair goes through nami's *heterogeneous*
+//! `IntoSignal` position: the pair goes through nami's *heterogeneous*
 //! `Signal` tuple impl, so its elements never unify, and `EdgeInsets`
 //! converts only from `(f32, f32)`/`(f64, f64)`. A path operand that resolves
 //! to a local binding (`let p = 8.0`) was typed `f32` only by `symmetric`'s
@@ -41,7 +41,7 @@ declare_waterui_lint! {
     /// Flags `EdgeInsets::all(..)`, `EdgeInsets::symmetric(..)`, and
     /// `EdgeInsets::new(..)` passed straight to a parameter that takes the
     /// insets as a conversion — `impl Into<EdgeInsets>` or
-    /// `impl IntoComputed<EdgeInsets>`, `.padding_with(..)` above all — when
+    /// `impl IntoSignal<EdgeInsets>`, `.padding_with(..)` above all — when
     /// every operand is a literal or a path.
     ///
     /// ### Why is this bad?
@@ -104,9 +104,9 @@ const NEW: &[&str] = &[
 /// `core::convert::Into` — the `Into<EdgeInsets>` parameter bound.
 const INTO: &[&str] = &["core", "convert", "Into"];
 
-/// `nami::reactive_core::signal::IntoComputed` — `padding_with`'s
-/// `impl IntoComputed<EdgeInsets>` bound.
-const INTO_COMPUTED: &[&str] = &["nami", "reactive_core", "signal", "IntoComputed"];
+/// `nami::reactive_core::signal::IntoSignal` — `padding_with`'s
+/// `impl IntoSignal<EdgeInsets>` bound.
+const INTO_SIGNAL: &[&str] = &["nami", "reactive_core", "signal", "IntoSignal"];
 
 /// `core::marker::Sized` — implicit on every parameter, so it is not an
 /// extra bound the rewrite goes unverified against.
@@ -117,11 +117,10 @@ const SIZED: &[&str] = &["core", "marker", "Sized"];
 /// (`padding_horizontal`/`padding_vertical`).
 const PADDING_WITH: &[&str] = &["waterui_internal", "view", "ViewExt", "padding_with"];
 
-/// Whether `target` is an `Into<EdgeInsets>`/`IntoComputed<EdgeInsets>`
+/// Whether `target` is an `Into<EdgeInsets>`/`IntoSignal<EdgeInsets>`
 /// bound — a parameter position the rewrites are verified against.
 fn edge_insets_bound(cx: &LateContext<'_>, target: &BoundTarget<'_>) -> bool {
-    if !(def_path_eq(cx, target.trait_did, INTO)
-        || def_path_eq(cx, target.trait_did, INTO_COMPUTED))
+    if !(def_path_eq(cx, target.trait_did, INTO) || def_path_eq(cx, target.trait_did, INTO_SIGNAL))
     {
         return false;
     }
@@ -208,7 +207,7 @@ impl ManualEdgeInsets {
         callee: DefId,
         arg: &'tcx Expr<'tcx>,
         bound: &'static str,
-        into_computed: bool,
+        into_signal: bool,
     ) {
         if arg.span.from_expansion() {
             return;
@@ -282,12 +281,12 @@ impl ManualEdgeInsets {
             }
             // Pair spellings are reasoned through in the module docs. At a
             // plain `Into` position the pair always compiles; at an
-            // `IntoComputed` position a `Res::Local` operand re-infers, so
+            // `IntoSignal` position a `Res::Local` operand re-infers, so
             // the suggestion demotes to `MaybeIncorrect` with the plain
             // text; otherwise unsuffixed floats next to a pinned operand
             // (a `const`/`static`/associated-const path or a suffixed
             // literal — every `symmetric` operand is `f32`) get `f32`.
-            let pair = if !into_computed {
+            let pair = if !into_signal {
                 format!("({v}, {h})")
             } else if operands.iter().any(|operand| local_path(operand)) {
                 applicability = Applicability::MaybeIncorrect;
@@ -363,15 +362,15 @@ impl<'tcx> LateLintPass<'tcx> for ManualEdgeInsets {
             {
                 continue;
             }
-            let into_computed = targets
+            let into_signal = targets
                 .iter()
-                .any(|target| def_path_eq(cx, target.trait_did, INTO_COMPUTED));
-            let bound = if into_computed {
-                "IntoComputed<EdgeInsets>"
+                .any(|target| def_path_eq(cx, target.trait_did, INTO_SIGNAL));
+            let bound = if into_signal {
+                "IntoSignal<EdgeInsets>"
             } else {
                 "Into<EdgeInsets>"
             };
-            self.check_arg(cx, expr, callee, arg, bound, into_computed);
+            self.check_arg(cx, expr, callee, arg, bound, into_signal);
         }
     }
 }

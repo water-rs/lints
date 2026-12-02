@@ -1,5 +1,5 @@
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:12:31
+  --> $DIR/main.rs:11:31
    |
 LL |     let flag: Binding<bool> = binding(false);
    |                               ^^^^^^^^^^^^^^
@@ -12,7 +12,7 @@ LL +     let flag = Binding::bool(false);
    |
 
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:13:31
+  --> $DIR/main.rs:12:31
    |
 LL |     let value: Binding<f64> = binding(0.0);
    |                               ^^^^^^^^^^^^
@@ -24,7 +24,7 @@ LL +     let value = Binding::f64(0.0);
    |
 
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:14:31
+  --> $DIR/main.rs:13:31
    |
 LL |     let count: Binding<i32> = binding(0);
    |                               ^^^^^^^^^^
@@ -36,16 +36,16 @@ LL +     let count = Binding::i32(0);
    |
 
 warning: a tap gesture on a `Button` competes with the control's own activation
-  --> $DIR/main.rs:18:25
+  --> $DIR/main.rs:17:39
    |
-LL |     let _ = button("a").on_tap(|| {});
-   |                         ^^^^^^^^^^^^^
+LL |     let _ = button("a").action(|| {}).on_tap(|| {});
+   |                                       ^^^^^^^^^^^^^
    |
    = help: the control already activates on tap and the accessibility tree would carry two activations for one element; use `.action(..)` (or the control's own change handler) instead
    = note: `#[warn(on_tap_on_control)]` on by default
 
 warning: a tap gesture on a `Toggle` competes with the control's own activation
-  --> $DIR/main.rs:20:32
+  --> $DIR/main.rs:19:32
    |
 LL |     let _ = toggle("a", &flag).on_tap(|| {});
    |                                ^^^^^^^^^^^^^
@@ -53,47 +53,47 @@ LL |     let _ = toggle("a", &flag).on_tap(|| {});
    = help: the control already activates on tap and the accessibility tree would carry two activations for one element; use `.action(..)` (or the control's own change handler) instead
 
 warning: a tap gesture on a `Slider` competes with the control's own activation
-  --> $DIR/main.rs:22:33
+  --> $DIR/main.rs:21:33
    |
-LL |     let _ = slider("a", &value).on_tap_gesture(|| {});
-   |                                 ^^^^^^^^^^^^^^^^^^^^^
+LL |     let _ = slider("a", &value).on_tap(|| {});
+   |                                 ^^^^^^^^^^^^^
    |
    = help: the control already activates on tap and the accessibility tree would carry two activations for one element; use `.action(..)` (or the control's own change handler) instead
 
 warning: a tap gesture on a `Stepper` competes with the control's own activation
-  --> $DIR/main.rs:24:34
+  --> $DIR/main.rs:23:34
    |
-LL |     let _ = stepper("a", &count).on_tap_gesture_count(2, || {});
-   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+LL |     let _ = stepper("a", &count).on_tap(|| {});
+   |                                  ^^^^^^^^^^^^^
    |
    = help: the control already activates on tap and the accessibility tree would carry two activations for one element; use `.action(..)` (or the control's own change handler) instead
 
 warning: a tap gesture on a `TextField` competes with the control's own activation
-  --> $DIR/main.rs:26:40
+  --> $DIR/main.rs:25:40
    |
 LL |     let _ = TextField::new("a", &name).on_tap(|| {});
    |                                        ^^^^^^^^^^^^^
    |
    = help: the control already activates on tap and the accessibility tree would carry two activations for one element; use `.action(..)` (or the control's own change handler) instead
 
-warning: a tap gesture on a `ListItem` competes with the control's own activation
-  --> $DIR/main.rs:29:38
+warning: a tap gesture on a `Button` competes with the control's own activation
+  --> $DIR/main.rs:27:39
    |
-LL |     let _ = ListItem::new(text("a")).gesture(TapGesture::new(), || {});
-   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+LL |     let _ = button("a").action(|| {}).gesture(TapGesture::new(), |_| {});
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: the control already activates on tap and the accessibility tree would carry two activations for one element; use `.action(..)` (or the control's own change handler) instead
 
 warning: a tap gesture on a `Menu` competes with the control's own activation
-  --> $DIR/main.rs:31:41
+  --> $DIR/main.rs:29:55
    |
-LL |     let _ = Menu::new("a", button("b")).on_tap(|| {});
-   |                                         ^^^^^^^^^^^^^
+LL |     let _ = Menu::new("a", button("b").action(|| {})).on_tap(|| {});
+   |                                                       ^^^^^^^^^^^^^
    |
    = help: the control already activates on tap and the accessibility tree would carry two activations for one element; use `.action(..)` (or the control's own change handler) instead
 
 warning: a tap gesture on a `Picker` competes with the control's own activation
-  --> $DIR/main.rs:33:70
+  --> $DIR/main.rs:31:70
    |
 LL |     let _ = Picker::new("a", Computed::constant(Vec::new()), &count).on_tap(|| {});
    |                                                                      ^^^^^^^^^^^^^
@@ -101,7 +101,7 @@ LL |     let _ = Picker::new("a", Computed::constant(Vec::new()), &count).on_tap
    = help: the control already activates on tap and the accessibility tree would carry two activations for one element; use `.action(..)` (or the control's own change handler) instead
 
 warning: a tap gesture on a `NavigationLink` competes with the control's own activation
-  --> $DIR/main.rs:35:69
+  --> $DIR/main.rs:33:69
    |
 LL |     let _ = NavigationLink::new("a", || navigation("b", text("c"))).on_tap(|| {});
    |                                                                     ^^^^^^^^^^^^^

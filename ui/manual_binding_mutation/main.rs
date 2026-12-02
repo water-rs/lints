@@ -126,12 +126,12 @@ fn main() {
     let _pair = (count.with_mut(|v| *v += 1), 0);
     // Silent: the closure returns a value the caller binds.
     let _v = count.with_mut(|v| *v);
-    // Silent: `*b.get_mut() = b.get() + 1` reads the binding back —
+    // Silent: `*b.get_mut() = b.snapshot() + 1` reads the binding back —
     // `set_with_own_get`'s case.
-    *count.get_mut() = count.get() + 1;
+    *count.get_mut() = count.snapshot() + 1;
     // Silent: the guard lives to the end of the enclosing expression —
-    // `set(9)` would publish before `count.get()` observes the old value.
-    let _ = (*count.get_mut() = 9, count.get());
+    // `set(9)` would publish before `count.snapshot()` observes the old value.
+    let _ = (*count.get_mut() = 9, count.snapshot());
     // Silent: `s.to_owned()` borrows an owned `String`; `set_from(s)`
     // would move it.
     name.set(s.to_owned());

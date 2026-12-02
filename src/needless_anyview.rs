@@ -23,7 +23,7 @@ declare_waterui_lint! {
     ///
     /// Flags `AnyView::new(v)` and `v.anyview()` calls that type-erase a view
     /// where the surrounding position already accepts `impl View`: arguments
-    /// to parameters bounded by `View`, `TupleViews`, `Views`, or
+    /// to parameters bounded by `View`, `ViewSequence`, `Views`, or
     /// `ViewBuilder`; tail expressions and `return`s of `-> impl View`
     /// functions; and `match`/`if` arms whose erased values all share one
     /// pre-erasure type. A `-> AnyView` signature whose body neither branches
@@ -62,9 +62,9 @@ const VIEW: &[&str] = &["waterui_core", "ui", "view", "View"];
 /// `ViewExt` — `-> impl ViewExt` also accepts `AnyView`.
 const VIEW_EXT: &[&str] = &["waterui_internal", "view", "ViewExt"];
 
-/// `TupleViews` — the parameter is a tuple/array of views, so each element is
-/// a view position.
-const TUPLE_VIEWS: &[&str] = &["waterui_core", "ui", "view", "TupleViews"];
+/// `ViewSequence` — the parameter is a tuple/array of views, so each element
+/// is a view position.
+const TUPLE_VIEWS: &[&str] = &["waterui_core", "ui", "view", "ViewSequence"];
 
 /// `Views` — likewise for a collection of views.
 const VIEWS: &[&str] = &["waterui_core", "ui", "views", "Views"];
@@ -75,7 +75,7 @@ const VIEW_POSITION_BOUNDS: &[&[&str]] = &[VIEW, TUPLE_VIEWS, VIEWS, VIEW_BUILDE
 /// Bounds on a `-> impl ..` return type that `AnyView` itself satisfies.
 const VIEW_RET_BOUNDS: &[&[&str]] = &[VIEW, VIEW_EXT];
 
-/// The `TupleViews`/`Views` family — bounds whose argument is a collection of
+/// The `ViewSequence`/`Views` family — bounds whose argument is a collection of
 /// views.
 const COLLECTION_BOUNDS: &[&[&str]] = &[TUPLE_VIEWS, VIEWS];
 

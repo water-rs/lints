@@ -1,4 +1,4 @@
-warning: this parameter takes `impl Into<Color>`; pass the colorspace value
+warning: this parameter takes `impl IntoSignal<Color>`; pass the colorspace value
   --> $DIR/main.rs:62:34
    |
 LL |     let _ = text("a").foreground(Color::srgb(244, 67, 54));

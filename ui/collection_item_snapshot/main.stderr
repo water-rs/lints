@@ -1,5 +1,5 @@
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:29:15
+  --> $DIR/main.rs:28:15
    |
 LL |         live: binding(true),
    |               ^^^^^^^^^^^^^
@@ -12,7 +12,7 @@ LL +         live: Binding::bool(true),
    |
 
 warning: this reactive property is a snapshot of an item field
-  --> $DIR/main.rs:39:9
+  --> $DIR/main.rs:38:9
    |
 LL |         text(row.title.clone()).visible(row.unread)
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----------^
@@ -23,37 +23,37 @@ LL |         text(row.title.clone()).visible(row.unread)
    = note: `#[warn(collection_item_snapshot)]` on by default
 
 warning: this reactive property is a snapshot of an item field
-  --> $DIR/main.rs:42:48
+  --> $DIR/main.rs:41:50
    |
-LL |     let _ = Lazy::for_each(list.clone(), |row| text("a").opacity(row.alpha));
-   |                                                ^^^^^^^^^^^^^^^^^^---------^
-   |                                                                  |
-   |                                                                  changes to `alpha` will not re-render the row unless the item's id changes
-   |
-   = help: derive it as a `Computed` from the owning collection, or keep a `Binding` on the item, so the row updates in place; `#[allow(collection_item_snapshot)]` on the closure if the field is immutable row data
-
-warning: this reactive property is a snapshot of an item field
-  --> $DIR/main.rs:44:48
-   |
-LL |     let _ = Lazy::for_each(list.clone(), |row| when(row.unread, || text("dot")));
-   |                                                ^^^^^----------^^^^^^^^^^^^^^^^^
-   |                                                     |
-   |                                                     changes to `unread` will not re-render the row unless the item's id changes
+LL |     let _ = VStack::for_each(list.clone(), |row| text("a").opacity(row.alpha));
+   |                                                  ^^^^^^^^^^^^^^^^^^---------^
+   |                                                                    |
+   |                                                                    changes to `alpha` will not re-render the row unless the item's id changes
    |
    = help: derive it as a `Computed` from the owning collection, or keep a `Binding` on the item, so the row updates in place; `#[allow(collection_item_snapshot)]` on the closure if the field is immutable row data
 
 warning: this reactive property is a snapshot of an item field
-  --> $DIR/main.rs:48:23
+  --> $DIR/main.rs:43:50
    |
-LL |         ListItem::new(text("a").disabled(row.unread))
-   |                       ^^^^^^^^^^^^^^^^^^^----------^
-   |                                          |
-   |                                          changes to `unread` will not re-render the row unless the item's id changes
+LL |     let _ = VStack::for_each(list.clone(), |row| when(row.unread, || text("dot")));
+   |                                                  ^^^^^----------^^^^^^^^^^^^^^^^^
+   |                                                       |
+   |                                                       changes to `unread` will not re-render the row unless the item's id changes
    |
    = help: derive it as a `Computed` from the owning collection, or keep a `Binding` on the item, so the row updates in place; `#[allow(collection_item_snapshot)]` on the closure if the field is immutable row data
 
 warning: this reactive property is a snapshot of an item field
-  --> $DIR/main.rs:52:9
+  --> $DIR/main.rs:46:48
+   |
+LL |     let _ = List::for_each(list.clone(), |row| text("a").disabled(row.unread));
+   |                                                ^^^^^^^^^^^^^^^^^^^----------^
+   |                                                                   |
+   |                                                                   changes to `unread` will not re-render the row unless the item's id changes
+   |
+   = help: derive it as a `Computed` from the owning collection, or keep a `Binding` on the item, so the row updates in place; `#[allow(collection_item_snapshot)]` on the closure if the field is immutable row data
+
+warning: this reactive property is a snapshot of an item field
+  --> $DIR/main.rs:49:9
    |
 LL |         text("a").visible(unread)
    |         ^^^^^^^^^^^^^^^^^^------^
@@ -63,10 +63,10 @@ LL |         text("a").visible(unread)
    = help: derive it as a `Computed` from the owning collection, or keep a `Binding` on the item, so the row updates in place; `#[allow(collection_item_snapshot)]` on the closure if the field is immutable row data
 
 warning: this `map` closure is a named `SignalExt` combinator
-  --> $DIR/main.rs:68:58
+  --> $DIR/main.rs:65:60
    |
-LL |     let _ = Lazy::for_each(list, |row| text("a").visible(row.live.map(|l| !l)));
-   |                                                          ^^^^^^^^^^^^^^^^^^^^ help: use the combinator: `row.live.not()`
+LL |     let _ = VStack::for_each(list, |row| text("a").visible(row.live.map(|l| !l)));
+   |                                                            ^^^^^^^^^^^^^^^^^^^^ help: use the combinator: `row.live.not()`
    |
    = note: `#[warn(manual_signal_combinator)]` on by default
 

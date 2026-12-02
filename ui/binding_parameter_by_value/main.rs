@@ -34,7 +34,7 @@ pub fn keep(flag: Binding<bool>) -> impl FnOnce() -> Binding<bool> {
 type Count = Binding<i32>;
 
 pub fn aliased(count: Count) -> i32 {
-    count.get()
+    count.snapshot()
 }
 
 // Silent: `-> impl Fn() -> bool + use<>` pins the opaque's captures to
@@ -43,19 +43,19 @@ pub fn aliased(count: Count) -> i32 {
 // so `&hover` could never satisfy the signature (E0700). Moving the
 // handle in is what `use<>` requires.
 pub fn basket(hover: Binding<bool>) -> impl Fn() -> bool + use<> {
-    move || hover.get()
+    move || hover.snapshot()
 }
 
 // Silent: `use<In>` admits the type parameter but still no anonymous
 // lifetime, and `b` is captured by the closure.
 pub fn make<In: Clone>(b: Binding<In>) -> impl Fn() -> In + use<In> {
-    move || b.get()
+    move || b.snapshot()
 }
 
 // Fires: `use<>` return, but `b` is only read at the top level — `&b`
 // works because nothing captures it.
 pub fn read_only(b: Binding<i32>) -> impl Fn() -> i32 + use<> {
-    let v = b.get();
+    let v = b.snapshot();
     move || v
 }
 
@@ -79,7 +79,7 @@ pub fn panel(name: Binding<Str>) -> impl View {
 
 // Fires: `pub` — named generics are re-captured by name: `+ use<'a, T>`.
 pub fn tag<'a, T: View>(name: Binding<Str>, mark: &'a str, note: &'a str, inner: T) -> impl View {
-    let _ = name.get();
+    let _ = name.snapshot();
     let _ = (mark, note);
     inner
 }
@@ -100,7 +100,7 @@ impl Watcher for Row {
     }
 
     fn build(&self, on: Binding<bool>) -> impl View {
-        let _ = on.get();
+        let _ = on.snapshot();
         text("row")
     }
 }
@@ -112,7 +112,7 @@ trait Private {
 
 impl Private for Row {
     fn bind(&self, on: Binding<bool>) {
-        let _ = on.get();
+        let _ = on.snapshot();
     }
 }
 
@@ -121,50 +121,50 @@ impl Private for Row {
 // every argument at the parameter's position: `render(&count)`,
 // `render(&other)`, `render(&Binding::i32(8))`.
 fn render(item: Binding<i32>) -> i32 {
-    item.get()
+    item.snapshot()
 }
 
 // Silent: private, and its only call site moves a fresh handle in rather
 // than cloning.
 fn private(b: Binding<i32>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: `pub(self)` is private no matter where it is written.
 #[allow(clippy::needless_pub_self)]
 pub(self) fn self_vis(b: Binding<i32>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: a `fn` item inside a body is not public API, and its only call
 // site moves a fresh handle in rather than cloning.
 fn outer(current: &Binding<i32>) -> i32 {
     fn inner(b: Binding<i32>) -> i32 {
-        b.get()
+        b.snapshot()
     }
-    let _ = current.get();
+    let _ = current.snapshot();
     inner(Binding::i32(0))
 }
 
 // Silent: already `&Binding`.
 pub fn ok(b: &Binding<i32>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: `State<Binding<T>>` is not a bare `Binding` — and `State(b)` is
 // not a plain binding pattern either.
 pub fn handler(State(b): State<Binding<i32>>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: `Option<Binding<T>>` is not a bare `Binding`.
 pub fn maybe(b: Option<Binding<i32>>) -> i32 {
-    b.map(|b| b.get()).unwrap_or(0)
+    b.map(|b| b.snapshot()).unwrap_or(0)
 }
 
 // Silent: `Vec<Binding<T>>` is not a bare `Binding`.
 pub fn many(bs: Vec<Binding<i32>>) -> i32 {
-    bs.iter().map(|b| b.get()).sum()
+    bs.iter().map(|b| b.snapshot()).sum()
 }
 
 // Silent: `#[expect(binding_parameter_by_value)]` is fulfilled at the
@@ -174,14 +174,14 @@ pub fn many(bs: Vec<Binding<i32>>) -> i32 {
     reason = "the C-facing wrapper keeps `Binding`"
 )]
 pub fn expected(b: Binding<i32>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: `b @ _` is not a plain binding — there is no text the `&` could
 // feed.
 #[allow(clippy::redundant_pattern)]
 pub fn rebound(b @ _: Binding<i32>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: `extern "C"` keeps its ABI.
@@ -190,13 +190,13 @@ pub fn rebound(b @ _: Binding<i32>) -> i32 {
     reason = "the point is the extern ABI, not FFI safety"
 )]
 pub extern "C" fn ffi(b: Binding<i32>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: `#[unsafe(no_mangle)]` exports the signature as-is.
 #[unsafe(no_mangle)]
 pub fn exported(b: Binding<i32>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: `const fn` — the fix's `.clone()` can never run in a const
@@ -218,7 +218,7 @@ fn main() {
     let _ = keep(on.clone());
     let _ = aliased(count.clone());
     let row = Row::new(on.clone());
-    let _ = row.selected.get();
+    let _ = row.selected.snapshot();
     Watcher::bind(&row, on.clone());
     Private::bind(&row, Binding::bool(false));
     let _ = render(count.clone());
@@ -237,7 +237,7 @@ fn main() {
     let _ = exported(count.clone());
     let _ = konst(count.clone());
     // Silent: a closure parameter is not a signature this lint rewrites.
-    let read = |b: Binding<i32>| b.get();
+    let read = |b: Binding<i32>| b.snapshot();
     let _ = read(count.clone());
-    let _ = count.get();
+    let _ = count.snapshot();
 }

@@ -20,7 +20,7 @@ pub(crate) struct BoundTarget<'tcx> {
     /// The bound trait's `DefId`.
     pub trait_did: DefId,
     /// The bound's generic arguments minus `Self` (e.g. `[f32]` for
-    /// `IntoComputed<f32>`), instantiated with the call site's substitutions.
+    /// `IntoSignal<f32>`), instantiated with the call site's substitutions.
     pub args: &'tcx [GenericArg<'tcx>],
     /// The same arguments as the callee declared them — a type parameter
     /// stays a `TyKind::Param` here (`T` in `binding<T>(x: impl Into<T>)`)
@@ -34,8 +34,7 @@ pub(crate) struct BoundTarget<'tcx> {
 /// these is subscribed to, not snapshotted.
 pub(crate) const SIGNAL_PARAM_BOUNDS: &[&[&str]] = &[
     &["nami", "reactive_core", "signal", "IntoSignal"],
-    &["nami", "reactive_core", "signal", "IntoComputed"],
-    &["waterui_core", "state", "computed_f32", "IntoSignalF32"],
+    &["waterui_signal", "computed_f32", "IntoSignalF32"],
     &["waterui_text", "text", "IntoText"],
     &["waterui_controls", "label", "IntoLabel"],
 ];
@@ -47,8 +46,7 @@ pub(crate) const SIGNAL_PARAM_BOUNDS: &[&[&str]] = &[
 /// `collection_item_snapshot` hunts.
 pub(crate) const SNAPSHOT_PARAM_BOUNDS: &[&[&str]] = &[
     &["nami", "reactive_core", "signal", "IntoSignal"],
-    &["nami", "reactive_core", "signal", "IntoComputed"],
-    &["waterui_core", "state", "computed_f32", "IntoSignalF32"],
+    &["waterui_signal", "computed_f32", "IntoSignalF32"],
 ];
 
 /// Parameter bounds that take a control's mandatory label — the text a
@@ -72,10 +70,11 @@ pub(crate) const VIEW_PARAM_BOUNDS: &[&[&str]] =
     &[&["waterui_core", "ui", "view", "View"], VIEW_BUILDER];
 
 /// Parameter bounds that take a collection of views — `vstack`/`hstack`/
-/// `zstack`'s `C: TupleViews`, `Grid` cells. The argument itself produces
+/// `zstack`'s `C: ViewSequence`, `Grid` cells. The argument itself produces
 /// the collection, so only a value nested inside it (a tuple or array
 /// element) is a view position.
-pub(crate) const TUPLE_VIEWS_BOUNDS: &[&[&str]] = &[&["waterui_core", "ui", "view", "TupleViews"]];
+pub(crate) const TUPLE_VIEWS_BOUNDS: &[&[&str]] =
+    &[&["waterui_core", "ui", "view", "ViewSequence"]];
 
 /// Parameter bounds that take an action handler — a closure passed to one is
 /// invoked at event time with arguments extracted from the environment

@@ -288,14 +288,14 @@ warning: `text!` already formats a signal — `.map(|v| format!(..))` throws awa
   --> $DIR/main.rs:103:9
    |
 LL | /         count
-LL | |             .map(move |c| format!("{c} of {}", total2.get()))
-   | |_____________________________________________________________^
+LL | |             .map(move |c| format!("{c} of {}", total2.snapshot()))
+   | |__________________________________________________________________^
    |
 help: write it as `text!`
    |
 LL -     let _ = text(
 LL -         count
-LL -             .map(move |c| format!("{c} of {}", total2.get()))
+LL -             .map(move |c| format!("{c} of {}", total2.snapshot()))
 LL -             .computed(),
 LL -     );
 LL +     let _ = text!("{count} of {total2}");
@@ -447,7 +447,7 @@ LL |     let log_line = count.map(|c| format!("count = {c}")).computed();
 warning: this `computed()` erases a signal that every consumer already accepts
   --> $DIR/main.rs:142:44
    |
-LL |     let _stored: Binding<String> = binding(name.map(|v| format!("{v}!")).computed().get());
+LL |     let _stored: Binding<String> = binding(name.map(|v| format!("{v}!")).computed().snapshot());
    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^-----------
    |                                                                         |
    |                                                                         help: drop the `.computed()`
@@ -455,7 +455,7 @@ LL |     let _stored: Binding<String> = binding(name.map(|v| format!("{v}!")).co
 warning: this `map` builds a string signal by hand; `s!` formats signals directly
   --> $DIR/main.rs:142:44
    |
-LL |     let _stored: Binding<String> = binding(name.map(|v| format!("{v}!")).computed().get());
+LL |     let _stored: Binding<String> = binding(name.map(|v| format!("{v}!")).computed().snapshot());
    |                                            ^^^^^^^^^^^^^---------------^
    |                                                         |
    |                                                         the string is built by hand here
@@ -465,7 +465,7 @@ LL |     let _stored: Binding<String> = binding(name.map(|v| format!("{v}!")).co
 warning: this `computed()` erases a signal that every consumer already accepts
   --> $DIR/main.rs:148:18
    |
-LL |     takes_string(name.map(|v| v.to_string()).computed().get());
+LL |     takes_string(name.map(|v| v.to_string()).computed().snapshot());
    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^-----------
    |                                             |
    |                                             help: drop the `.computed()`

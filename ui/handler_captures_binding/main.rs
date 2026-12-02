@@ -3,8 +3,15 @@
 //! even through the clone-then-move block idiom; `Copy` captures, `State`
 //! extractors, `on_change`, and non-handler captures stay silent.
 
+use waterui::Identifiable;
 use waterui::prelude::*;
-use waterui::reactive::collection::List as ReactiveList;
+use waterui::reactive::collection::StateList as ReactiveList;
+
+#[derive(Identifiable, Clone, Copy)]
+struct Entry {
+    #[id]
+    id: u32,
+}
 
 fn takes(_: u32) {}
 
@@ -18,7 +25,7 @@ fn main() {
     let _ = text("a").on_tap(move || flag.set(true));
 
     // Fires — `items` is a reactive `List`.
-    let items: ReactiveList<u32> = ReactiveList::new();
+    let mut items: ReactiveList<Entry> = ReactiveList::new();
     let _ = button("clear").action(move || items.clear());
 
     // Fires — one diagnostic with one label per capture.
@@ -77,14 +84,14 @@ fn main() {
     // Fires — clone-then-move over a `Computed`.
     let _ = button("total").action({
         let total = total.clone();
-        move || takes_i32(total.get())
+        move || takes_i32(total.snapshot())
     });
     // Silent — `State(total): State<Computed<i32>>` is the extractor remedy.
     let _ = button("total")
-        .action(|State(total): State<Computed<i32>>| takes_i32(total.get()))
+        .action(|State(total): State<Computed<i32>>| takes_i32(total.snapshot()))
         .state(&total);
     // Fires — `total` is a `Computed`, a captured reactive handle too.
-    let _ = button("total").action(move || takes_i32(total.get()));
+    let _ = button("total").action(move || takes_i32(total.snapshot()));
 
     // Fires — `self.items` is cloned only to be captured.
     let _ = Row {
@@ -98,7 +105,7 @@ fn main() {
     let extra: Binding<i32> = binding(0);
     let _ = button("x").action({
         let extra = extra.clone();
-        takes_i32(extra.get());
+        takes_i32(extra.snapshot());
         move || extra.set(1)
     });
 
@@ -117,13 +124,13 @@ fn main() {
 fn takes_i32(_: i32) {}
 
 struct Row {
-    items: ReactiveList<u32>,
+    items: ReactiveList<Entry>,
 }
 
 impl Row {
     fn view(&self) -> impl View {
         button("clear").action({
-            let items = self.items.clone();
+            let mut items = self.items.clone();
             move || items.clear()
         })
     }

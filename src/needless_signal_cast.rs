@@ -88,24 +88,18 @@ const KEEPING_ADAPTERS: &[&[&str]] = &[
     CLONE,
 ];
 
-/// `waterui_core::state::computed_f32::IntoSignalF32` — the bound whose
+/// `waterui_signal::computed_f32::IntoSignalF32` — the bound whose
 /// parameter performs the conversion itself.
-const INTO_SIGNAL_F32: &[&str] = &["waterui_core", "state", "computed_f32", "IntoSignalF32"];
+const INTO_SIGNAL_F32: &[&str] = &["waterui_signal", "computed_f32", "IntoSignalF32"];
 const INTO_SIGNAL_F32_BOUNDS: &[&[&str]] = &[INTO_SIGNAL_F32];
 
 /// `IntoF32`, resolved by path — the impl set (`f32`, `f64`, `i8`–`i64`,
 /// `isize`, `u8`–`u64`, `usize`) a removed `map` leaves the parameter to
 /// perform.
-const INTO_F32: &str = "waterui_core::state::computed_f32::IntoF32";
+const INTO_F32: &str = "waterui_signal::computed_f32::IntoF32";
 
 /// `IntoF32::into_f32` — the function `into_signal_f32` maps through.
-const INTO_F32_METHOD: &[&str] = &[
-    "waterui_core",
-    "state",
-    "computed_f32",
-    "IntoF32",
-    "into_f32",
-];
+const INTO_F32_METHOD: &[&str] = &["waterui_signal", "computed_f32", "IntoF32", "into_f32"];
 
 /// `ToPrimitive::to_f32` — the `|v| v.to_f32().unwrap()` shape. The trait is
 /// defined in `num_traits::cast` and re-exported at the root.

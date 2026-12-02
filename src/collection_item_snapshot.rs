@@ -20,10 +20,10 @@ declare_waterui_lint! {
     /// Flags a read of a non-signal field of a `for_each` item —
     /// `row.unread`, `row.alpha`, or a field bound by destructuring the
     /// generator's parameter — inside the generator closure of
-    /// `ForEach::new`, `Lazy::for_each`, `List::for_each`, or
+    /// `ForEach::new`, `List::for_each`, or
     /// `VStack`/`HStack`/`ZStack::for_each`, when the read flows through
     /// value carriers (`.clone()`, `&`, `format!(..)`, …) into a parameter
-    /// bound by `IntoSignal`, `IntoComputed`, or `IntoSignalF32`:
+    /// bound by `IntoSignal` or `IntoSignalF32`:
     /// `.visible(..)`, `.opacity(..)`, `.disabled(..)`, or a `when`/`.or`
     /// condition. `IntoText`/`IntoLabel` positions are out of scope —
     /// rendering text from item fields is ordinary row content.
@@ -38,14 +38,14 @@ declare_waterui_lint! {
     /// ### Example
     ///
     /// ```rust,ignore
-    /// Lazy::for_each(list, |row| text(row.title.clone()).visible(row.unread))
+    /// VStack::for_each(list, |row| text(row.title.clone()).visible(row.unread))
     /// ```
     ///
     /// Derive the property as a `Computed` from the owning collection, or
     /// keep a `Binding` on the item, so the row updates in place:
     ///
     /// ```rust,ignore
-    /// Lazy::for_each(list, |row| {
+    /// VStack::for_each(list, |row| {
     ///     text(row.title.clone()).visible(row.unread.clone())
     /// })
     /// ```

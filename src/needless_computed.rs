@@ -20,7 +20,7 @@ use crate::applicability::comment_guard;
 use crate::binding::COMPUTED;
 use crate::carriers::CARRIER_CALLS;
 use crate::color::SIZED;
-use crate::computed::{COMPUTED_NEW, INTO_COMPUTED, erases_signal};
+use crate::computed::{COMPUTED_NEW, INTO_SIGNAL_COMPUTED, erases_signal};
 use crate::def_path::def_path_eq;
 use crate::diagnostics::{span_lint, span_lint_and_then};
 use crate::param_bounds::{
@@ -34,9 +34,8 @@ declare_waterui_lint! {
     /// Flags `signal.computed()`, `signal.into_computed()`, and
     /// `Computed::new(signal)` — the spellings that erase a signal into
     /// `Computed<T>` — when the result only ever reaches a parameter that
-    /// already accepts any signal (`impl IntoComputed<T>`,
-    /// `impl IntoSignal<T>`, `impl Signal<Output = T>`,
-    /// `impl IntoSignalF32`): as the direct argument, or through a `let`
+    /// already accepts any signal (`impl IntoSignal<T>`,
+    /// `impl Signal<Output = T>`, `impl IntoSignalF32`): as the direct argument, or through a `let`
     /// binding — including an `Option<Computed<T>>` produced by an
     /// `Option::map` closure or `Some(..)` and consumed through
     /// `Some(x)`/`if let`/`match` patterns — whose every use is such an
@@ -86,11 +85,11 @@ const SIGNAL_EXT_COMPUTED: &[&str] = &["nami", "reactive_core", "ext", "SignalEx
 const SIGNAL_OUTPUT: &[&str] = &["nami_core", "Signal", "Output"];
 
 /// `x.<method>()` erasures.
-const METHOD_ERASURES: &[&[&str]] = &[SIGNAL_EXT_COMPUTED, INTO_COMPUTED];
+const METHOD_ERASURES: &[&[&str]] = &[SIGNAL_EXT_COMPUTED, INTO_SIGNAL_COMPUTED];
 
 /// `<f>(e)` erasures — `Computed::new(e)` and the UFCS spellings
-/// `SignalExt::computed(&e)`/`IntoComputed::into_computed(e)`.
-const CALL_ERASURES: &[&[&str]] = &[COMPUTED_NEW, SIGNAL_EXT_COMPUTED, INTO_COMPUTED];
+/// `SignalExt::computed(&e)`/`IntoSignal::into_computed(e)`.
+const CALL_ERASURES: &[&[&str]] = &[COMPUTED_NEW, SIGNAL_EXT_COMPUTED, INTO_SIGNAL_COMPUTED];
 
 /// `Option::map` — `opt.map(|_| <computed>)` wraps the erasure's result in
 /// `Option`; the produced `Option<Computed<T>>` is what flows onward.
@@ -104,10 +103,9 @@ const OPTION_SOME: &[&str] = &["core", "option", "Option", "Some"];
 /// leaf types, not for arbitrary signals, so the erasure is load-bearing in
 /// those positions.
 const ANY_SIGNAL: &[&[&str]] = &[
-    &["nami", "reactive_core", "signal", "IntoComputed"],
     &["nami", "reactive_core", "signal", "IntoSignal"],
     &["nami_core", "Signal"],
-    &["waterui_core", "state", "computed_f32", "IntoSignalF32"],
+    &["waterui_signal", "computed_f32", "IntoSignalF32"],
 ];
 const ANY_SIGNAL_BOUNDS: &[&[&[&str]]] = &[ANY_SIGNAL];
 
@@ -285,7 +283,7 @@ fn flow<'tcx>(cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) -> Flow<'tcx> {
 
 /// `call`'s parameter at `index` accepts any signal: it carries an
 /// `ANY_SIGNAL` bound — and every positive bound on it is in `ANY_SIGNAL`
-/// or `Sized`, since an unchecked extra bound (`impl IntoComputed<T> +
+/// or `Sized`, since an unchecked extra bound (`impl IntoSignal<T> +
 /// Into<Computed<T>>`) could reject the un-erased signal.
 fn reaches_signal_param<'tcx>(
     cx: &LateContext<'tcx>,
@@ -436,7 +434,7 @@ fn verdict<'tcx>(cx: &LateContext<'tcx>, expr: &'tcx Expr<'tcx>) -> Option<(Appl
 }
 
 /// The signal a call-form erasure wraps: `e` for `Computed::new(e)` and
-/// `IntoComputed::into_computed(e)`; the referent for `&e`/`&mut e` in UFCS
+/// `IntoSignal::into_computed(e)`; the referent for `&e`/`&mut e` in UFCS
 /// `SignalExt::computed(&e)`.
 fn unwrap_receiver_refs<'hir>(mut expr: &'hir Expr<'hir>) -> &'hir Expr<'hir> {
     while let ExprKind::AddrOf(.., inner) = expr.kind {

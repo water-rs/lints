@@ -6,23 +6,14 @@ fn main() {
     // `needless_anyview` reports that one separately.
     let _v: AnyView = AnyView::new(AnyView::new(text("a")));
 
-    // Fires: `.anyview()` produced the `AnyView`; `AnyView::new` wraps it a
-    // second time.
-    let v: AnyView = text("a").anyview();
+    // Fires: `AnyView::new` wraps a value that is already an `AnyView`.
+    let v: AnyView = AnyView::new(text("a"));
     let _ = AnyView::new(v);
-
-    // Fires: `.anyview()` on an `AnyView` receiver.
-    let v: AnyView = text("b").anyview();
-    let _ = v.anyview();
-
-    // Fires: `ViewExt::anyview` called as an associated function.
-    let v: AnyView = text("c").anyview();
-    let _ = ViewExt::anyview(v);
 
     // Fires: the `match` arms are already `AnyView` values — the wrapper
     // around the `match` erases them a second time.
-    let a: AnyView = text("a").anyview();
-    let b: AnyView = text("b").anyview();
+    let a: AnyView = AnyView::new(text("a"));
+    let b: AnyView = AnyView::new(text("b"));
     let flag = true;
     let _ = AnyView::new(match flag {
         true => a,
@@ -32,14 +23,11 @@ fn main() {
     // Silent: erasing a concrete view once, into an `AnyView` binding.
     let _v: AnyView = AnyView::new(text("a"));
 
-    // Silent: a single `.anyview()` into an `AnyView` binding.
-    let _v: AnyView = text("a").anyview();
-
-    // Silent: `Vec<AnyView>` built from `.anyview()` calls — each element
+    // Silent: `Vec<AnyView>` built from `AnyView::new` calls — each element
     // erases a concrete `Text`, not an `AnyView`.
     let views: Vec<AnyView> = [text("a"), text("b")]
         .into_iter()
-        .map(|v| v.anyview())
+        .map(AnyView::new)
         .collect();
     let _ = views.len();
 }

@@ -4,8 +4,12 @@
 //! `self`-consuming call, a by-value parameter, or a local binding stays.
 
 use std::ops::Not;
+use waterui::Identifiable;
 use waterui::prelude::*;
-use waterui::reactive::collection::List;
+use waterui::reactive::collection::StateList;
+
+#[derive(Identifiable, Clone, Copy)]
+struct Item(#[id] i32);
 
 struct Model {
     available: Binding<bool>,
@@ -30,7 +34,7 @@ fn main() {
     let model = Model {
         available: Binding::bool(true),
     };
-    let list: List<i32> = List::new();
+    let list: StateList<Item> = StateList::new();
 
     // Fires — `SignalExt::select` borrows `&self`.
     let _ = flag.clone().select(0.45, 1.0);
@@ -44,8 +48,8 @@ fn main() {
     let _ = a.clone().zip(&b);
     // Fires — the receiver may be a temporary; it can be used directly.
     let _ = make_flag().clone().map(|v| v as u8);
-    // Fires — inherent `List::push` borrows `&self`.
-    list.clone().push(3);
+    // Fires — inherent `StateList::len` borrows `&self`.
+    let _ = list.clone().len();
     // Fires — the fix deletes `.clone()` and the parens survive.
     let _ = (flag.clone()).select(0.45, 1.0);
 
@@ -56,6 +60,9 @@ fn main() {
     // Silent — the clone is bound to a local before the combinator call.
     let s = count.clone();
     let _ = s.map(|v| v + 1);
+    // Silent — `StateList::push` borrows `&mut self`, so `list.push(..)`
+    // cannot compile on an un-`mut` local without the clone.
+    list.clone().push(Item(3));
     // Silent — `String::len` is not a signal method.
     let _ = String::new().clone().len();
     // Silent — with `Not` in scope, `not` on a `Binding<bool>` resolves to

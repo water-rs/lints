@@ -18,6 +18,7 @@ fn keep() -> impl Future<Output = ()> {
 
 fn main() {
     // Fires — a bare spawn statement drops the handle at the semicolon.
+    #[allow(unused_must_use)]
     spawn_local(async {});
     // Fires — `let _ =` drops the handle at the semicolon.
     #[allow(clippy::let_underscore_future)]

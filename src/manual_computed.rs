@@ -1,5 +1,5 @@
 //! `manual_computed` — `Computed::new(signal)` and the `From`/`Into`/
-//! `IntoComputed` spellings of the same conversion restate
+//! `IntoSignal::into_computed` spellings of the same conversion restate
 //! `SignalExt::computed()`.
 
 use clippy_utils::is_expr_temporary_value;
@@ -11,7 +11,7 @@ use rustc_lint_defs::declare_lint_pass;
 use rustc_middle::ty::TypeckResults;
 
 use crate::carriers::{CLONE, FROM, INTO};
-use crate::computed::{COMPUTED_NEW, INTO_COMPUTED, erases_signal};
+use crate::computed::{COMPUTED_NEW, INTO_SIGNAL_COMPUTED, erases_signal};
 use crate::def_path::def_path_eq;
 use crate::diagnostics::{span_lint, span_lint_and_sugg};
 use crate::param_bounds::{call_args, call_def_id, implemented_trait_item};
@@ -31,8 +31,9 @@ declare_waterui_lint! {
     /// `SignalExt::computed` is the erasure's own name: `total.computed()`
     /// reads as what it is and chains, while the constructor and
     /// conversion-trait spellings route through the plumbing. The
-    /// `IntoComputed::into_computed` bound can also convert the output
-    /// (`Output: From<C::Output>`) — those calls stay silent, as do
+    /// `IntoSignal::into_computed` can also convert the output
+    /// (`Output: From<C::Output>`) or run on non-`Signal`s — those calls and
+    /// `impl IntoSignal` parameters stay silent, as do
     /// `Computed::constant(x)` and `constant(x)`, which have no signal to
     /// call `computed()` on.
     ///
@@ -62,7 +63,7 @@ const HELP: &str = "use the method form";
 /// `e.into_computed()`. In every shape `call_args(call)[0]` is the signal —
 /// the receiver for the method calls, the parameter for the associated
 /// functions.
-const ERASURES: &[&[&str]] = &[COMPUTED_NEW, FROM, INTO, INTO_COMPUTED];
+const ERASURES: &[&[&str]] = &[COMPUTED_NEW, FROM, INTO, INTO_SIGNAL_COMPUTED];
 
 /// `e` is `s.clone()` — `Clone::clone` in either spelling — over a place
 /// `s`: the clone exists only to hand the erasure an owned handle, which
@@ -109,8 +110,8 @@ impl<'tcx> LateLintPass<'tcx> for ManualComputed {
             return;
         }
         // `Computed::new` and `From<Binding<T>>` preserve `T` by signature;
-        // `IntoComputed<Output>` is allowed to convert (`Output:
-        // From<C::Output>`), which is what this check rejects.
+        // `IntoSignal::into_computed` also accepts plain values or `impl
+        // IntoSignal` receivers that are not `Signal`s, which this check rejects.
         if !erases_signal(cx, typeck, expr, signal) {
             return;
         }

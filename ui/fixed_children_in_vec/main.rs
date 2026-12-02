@@ -9,8 +9,12 @@
 #![warn(fixed_children_in_vec)]
 #![warn(push_loop_seed)]
 
+use waterui::Identifiable;
 use waterui::prelude::*;
-use waterui::reactive::collection::List as ReactiveList;
+use waterui::reactive::collection::StateList as ReactiveList;
+
+#[derive(Identifiable, Clone, Copy)]
+struct Item(#[id] u32);
 
 fn main() {
     // Fires — a literal, fixed set of children; the fix is the tuple.
@@ -23,11 +27,7 @@ fn main() {
     let _ = zstack(vec![text("a"), text("b")]);
 
     // Fires — `VStack::new`'s contents is its last argument.
-    let _ = VStack::new(
-        HorizontalAlignment::Center,
-        10.0,
-        vec![text("a"), text("b")],
-    );
+    let _ = VStack::new(Center, 10.0, vec![text("a"), text("b")]);
 
     // Silent — a tuple is already the fixed-set shape.
     let _ = vstack((text("a"), text("b")));
@@ -40,26 +40,26 @@ fn main() {
     let _ = vstack(vec![text("a"); 3]);
 
     // Fires (push_loop_seed) — `new`, then a same-block `for` of pushes.
-    let items = vec![1, 2, 3];
-    let list: ReactiveList<u32> = ReactiveList::new();
+    let items = vec![Item(1), Item(2), Item(3)];
+    let mut list: ReactiveList<Item> = ReactiveList::new();
     for i in items {
         list.push(i);
     }
 
     // Fires (push_loop_seed) — the same shape iterating `&more`.
-    let more = vec![4, 5];
-    let other: ReactiveList<u32> = ReactiveList::new();
+    let more = vec![Item(4), Item(5)];
+    let mut other: ReactiveList<Item> = ReactiveList::new();
     for i in &more {
         other.push(*i);
     }
 
     // Silent — `ReactiveList::from` already seeds in one move.
-    let _ = ReactiveList::from(vec![1, 2]);
+    let _ = ReactiveList::from(vec![Item(1), Item(2)]);
 
     // Silent — the loop body is a conditional, not a single `push`.
-    let conditional: ReactiveList<u32> = ReactiveList::new();
-    for i in [7, 8, 9] {
-        if i > 7 {
+    let mut conditional: ReactiveList<Item> = ReactiveList::new();
+    for i in [Item(7), Item(8), Item(9)] {
+        if i.0 > 7 {
             conditional.push(i);
         }
     }

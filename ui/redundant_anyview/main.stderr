@@ -15,25 +15,13 @@ LL |     let _v: AnyView = AnyView::new(AnyView::new(text("a")));
    = note: `#[warn(needless_anyview)]` on by default
 
 warning: this `AnyView` is erased a second time
-  --> $DIR/main.rs:12:13
+  --> $DIR/main.rs:11:13
    |
 LL |     let _ = AnyView::new(v);
    |             ^^^^^^^^^^^^^^^ help: drop the second wrapper: `v`
 
 warning: this `AnyView` is erased a second time
-  --> $DIR/main.rs:16:13
-   |
-LL |     let _ = v.anyview();
-   |             ^^^^^^^^^^^ help: drop the second wrapper: `v`
-
-warning: this `AnyView` is erased a second time
-  --> $DIR/main.rs:20:13
-   |
-LL |     let _ = ViewExt::anyview(v);
-   |             ^^^^^^^^^^^^^^^^^^^ help: drop the second wrapper: `v`
-
-warning: this `AnyView` is erased a second time
-  --> $DIR/main.rs:27:13
+  --> $DIR/main.rs:18:13
    |
 LL |       let _ = AnyView::new(match flag {
    |  _____________^
@@ -50,5 +38,5 @@ LL +         false => b,
 LL ~     };
    |
 
-warning: 6 warnings emitted
+warning: 4 warnings emitted
 

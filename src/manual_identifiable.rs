@@ -83,26 +83,14 @@ declare_waterui_lint! {
 
 declare_lint_pass!(ManualIdentifiable => [MANUAL_IDENTIFIABLE]);
 
-/// `waterui_core::foundation::id::Identifiable` — the trait. Users reach it
+/// `nami_core::id::Identifiable` — the trait. Users reach it
 /// through `use waterui::Identifiable` or `waterui::id::Identifiable`.
-const IDENTIFIABLE: &[&str] = &["waterui_core", "foundation", "id", "Identifiable"];
+const IDENTIFIABLE: &[&str] = &["nami_core", "id", "Identifiable"];
 
 /// `IdentifiableExt::{use_id, self_id}` — the wrappers that exist to give
 /// foreign types an identity.
-const USE_ID: &[&str] = &[
-    "waterui_core",
-    "foundation",
-    "id",
-    "IdentifiableExt",
-    "use_id",
-];
-const SELF_ID: &[&str] = &[
-    "waterui_core",
-    "foundation",
-    "id",
-    "IdentifiableExt",
-    "self_id",
-];
+const USE_ID: &[&str] = &["nami_core", "id", "IdentifiableExt", "use_id"];
+const SELF_ID: &[&str] = &["nami_core", "id", "IdentifiableExt", "self_id"];
 
 /// `Clone::clone` — the only call allowed around `self.f`/`v.f`.
 const CLONE: &[&str] = &["core", "clone", "Clone", "clone"];
@@ -616,13 +604,10 @@ impl<'tcx> LateLintPass<'tcx> for ManualIdentifiable {
         };
         // `use_id`/`self_id` is the only option for foreign types; on a type
         // that is already `Identifiable` the wrapper is a different concern.
-        let Some(trait_did) = lookup_path_str(
-            cx.tcx,
-            PathNS::Type,
-            "waterui_core::foundation::id::Identifiable",
-        )
-        .first()
-        .copied() else {
+        let Some(trait_did) = lookup_path_str(cx.tcx, PathNS::Type, "nami_core::id::Identifiable")
+            .first()
+            .copied()
+        else {
             return;
         };
         if implements_trait(cx, receiver_ty, trait_did, &[]) {

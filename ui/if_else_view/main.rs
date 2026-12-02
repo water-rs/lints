@@ -7,24 +7,32 @@ fn side_b() {}
 
 // Silent: the `if` is a `-> impl View` body's tail — a view position —
 // but the condition is a plain `bool`, which `when` cannot take and no
-// `.get()` sits in it to unwrap, so the lint stays silent.
+// `.snapshot()` sits in it to unwrap, so the lint stays silent.
 fn plain_bool(c: bool) -> impl View {
     if c { text("a") } else { text("b") }
 }
 
-// Fires (snapshot): `x.get()` — the fix passes `flag.clone()` to `when`.
+// Fires (snapshot): `x.snapshot()` — the fix passes `flag.clone()` to `when`.
 fn snapshot(flag: Binding<bool>) -> impl View {
-    if flag.get() { text("on") } else { text("off") }
+    if flag.snapshot() {
+        text("on")
+    } else {
+        text("off")
+    }
 }
 
-// Fires (snapshot): `!x.get()` — the fix passes `!flag.clone()`.
+// Fires (snapshot): `!x.snapshot()` — the fix passes `!flag.clone()`.
 fn negated(flag: Binding<bool>) -> impl View {
-    if !flag.get() { text("off") } else { text("on") }
+    if !flag.snapshot() {
+        text("off")
+    } else {
+        text("on")
+    }
 }
 
-// Fires (snapshot): `.get()` deeper than the outer call — help only.
+// Fires (snapshot): `.snapshot()` deeper than the outer call — help only.
 fn deep_get(items: Binding<Vec<i32>>) -> impl View {
-    if items.get().is_empty() {
+    if items.snapshot().is_empty() {
         text("empty")
     } else {
         text("full")
@@ -33,9 +41,9 @@ fn deep_get(items: Binding<Vec<i32>>) -> impl View {
 
 // Fires: an `else if` chain is one diagnostic on the outer `if`.
 fn chained(flag: Binding<bool>, d: Binding<bool>) -> impl View {
-    if flag.get() {
+    if flag.snapshot() {
         text("a")
-    } else if d.get() {
+    } else if d.snapshot() {
         text("b")
     } else {
         text("e")
@@ -44,7 +52,7 @@ fn chained(flag: Binding<bool>, d: Binding<bool>) -> impl View {
 
 // Fires: block arms with statements stay verbatim in `|| { .. }`.
 fn blocks(flag: Binding<bool>) -> impl View {
-    if flag.get() {
+    if flag.snapshot() {
         side_a();
         text("a")
     } else {
@@ -56,7 +64,11 @@ fn blocks(flag: Binding<bool>) -> impl View {
 // Silent: the `let` initializer is data position even inside a
 // `-> impl View` body — only the body's own tail is a view position.
 fn inner_let(flag: Binding<bool>) -> impl View {
-    let _v = if flag.get() { text("a") } else { text("b") };
+    let _v = if flag.snapshot() {
+        text("a")
+    } else {
+        text("b")
+    };
     text("body")
 }
 
@@ -66,15 +78,31 @@ fn main() {
     let c = true;
 
     // Fires (snapshot): an `if` passed where an `impl View` parameter sits.
-    let _ = scroll(if flag.get() { text("on") } else { text("off") });
+    let _ = scroll(if flag.snapshot() {
+        text("on")
+    } else {
+        text("off")
+    });
     // Fires (snapshot): an `if` inside a `vstack` tuple element — each
-    // element of a `TupleViews` argument is a view position.
-    let _ = vstack((if flag.get() { text("a") } else { text("b") }, text("tail")));
+    // element of a `ViewSequence` argument is a view position.
+    let _ = vstack((
+        if flag.snapshot() {
+            text("a")
+        } else {
+            text("b")
+        },
+        text("tail"),
+    ));
     // Silent: a `when` builder closure's tail — the closure is passed to a
     // `ViewBuilder` parameter — but `c` is a plain `bool`.
     let _ = when(flag.clone(), move || if c { text("a") } else { text("b") });
     // Fires (snapshot): the receiver of a `ViewExt` method call.
-    let _ = (if flag.get() { text("a") } else { text("b") }).anyview();
+    let _ = (if flag.snapshot() {
+        text("a")
+    } else {
+        text("b")
+    })
+    .padding();
 
     let _ = plain_bool(c);
     let _ = snapshot(Binding::bool(true));
@@ -95,7 +123,11 @@ fn main() {
     // Silent: a view-typed `if` in a `let` initializer — data position.
     let _v = if c { text("a") } else { text("b") };
     // Silent: same with a signal-reading condition — still data position.
-    let _v2 = if flag.get() { text("a") } else { text("b") };
+    let _v2 = if flag.snapshot() {
+        text("a")
+    } else {
+        text("b")
+    };
     // Silent: the `if` is consumed by a parameter with no view bound — a
     // data position. (`drop` stands in for a discarded-statement `if`,
     // which rustc's own `unused_must_use` rejects.)
@@ -116,7 +148,7 @@ fn main() {
     // Silent: `&'static str` arms are not a `waterui` ADT.
     let _ = if c { "a" } else { "b" };
     // Silent: `match` on a non-bool is untouched.
-    let _ = match items.get().len() {
+    let _ = match items.snapshot().len() {
         0 => text("empty"),
         _ => text("full"),
     };

@@ -29,7 +29,7 @@ declare_waterui_lint! {
     /// An `else if` chain reports once, on the outer `if`. An `if` in data
     /// position — a `let` initializer, a statement, a struct field — stays
     /// silent, as does one whose condition is a plain `bool` (`when` takes
-    /// `impl IntoComputed<bool>`; only a signal-backed condition gets the
+    /// `impl IntoSignal<bool>`; only a signal-backed condition gets the
     /// `when(..)` suggestion).
     ///
     /// ### Why is this bad?
@@ -60,9 +60,9 @@ declare_waterui_lint! {
 /// implement.
 const VIEW: &[&str] = &["waterui_core", "ui", "view", "View"];
 
-/// `waterui_internal::widget::condition::when` — the function a bare `when`
+/// `waterui_controls::condition::when` — the function a bare `when`
 /// must already mean for the fix to skip the `use`.
-const WHEN: &[&str] = &["waterui_internal", "widget", "condition", "when"];
+const WHEN: &[&str] = &["waterui_controls", "condition", "when"];
 
 /// `nami`'s `Signal` — `bool` implements it too (`impl_constant!`, a
 /// no-op `watch`), so the suggestion gate is [`is_live_signal`], not the
@@ -77,7 +77,7 @@ const PLAIN_MSG: &str = "`if`/`else` on views — `when(cond, || ..).otherwise(|
 const SNAPSHOT_MSG: &str =
     "this branch is chosen once; `when(x, || ..).otherwise(|| ..)` switches reactively";
 const SNAPSHOT_NOTE: &str =
-    "the `.get()` reads the signal once — the chosen branch never re-evaluates";
+    "the `.snapshot()` reads the signal once — the chosen branch never re-evaluates";
 const SUGGESTION: &str = "rewrite as `when(cond, || ..).otherwise(|| ..)`";
 const DEEP_GET_HELP: &str = "derive a `Computed<bool>` with `map`/`zip` and pass it to `when`";
 const GENERIC_HELP: &str = "import `waterui::widget::condition::when` and rewrite the branch as `when(cond, || ..).otherwise(|| ..)`";
@@ -220,7 +220,7 @@ impl IfElseView {
 /// Whether `expr` — an `if`/`else` that unifies to a view — feeds a view
 /// position: the tail of a body whose signature returns a view, or an
 /// argument (or a tuple/array element of one) whose parameter is bound by
-/// `View`/`ViewBuilder`/`TupleViews`. Everywhere else — a `let`
+/// `View`/`ViewBuilder`/`ViewSequence`. Everywhere else — a `let`
 /// initializer, a statement, a struct field, the `if`'s own condition —
 /// the value is data, and picking between views there is the `if`'s job.
 fn in_view_position<'tcx>(
@@ -230,8 +230,8 @@ fn in_view_position<'tcx>(
 ) -> bool {
     let mut cur = expr.hir_id;
     // Whether the climb passed through a tuple/array element — an element
-    // of a `TupleViews` argument is a view position even though the
-    // parameter's own bound is `TupleViews`, not `View`.
+    // of a `ViewSequence` argument is a view position even though the
+    // parameter's own bound is `ViewSequence`, not `View`.
     let mut element = false;
     loop {
         let parent_id = cx.tcx.parent_hir_id(cur);
