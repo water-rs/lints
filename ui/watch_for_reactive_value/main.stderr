@@ -31,7 +31,7 @@ LL |     let _ = watch(count.clone(), |v| text(v.to_string()));
    |                                           |
    |                                           reaches a signal-taking parameter here
    |
-   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoComputed` / `IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
+   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
    = note: `#[warn(watch_for_reactive_value)]` on by default
 
 warning: this `watch` rebuilds its subtree to update a value the callee already tracks as a signal
@@ -42,7 +42,7 @@ LL |     let _ = watch(count.clone(), |v| text(format!("{v} left")));
    |                                                     |
    |                                                     reaches a signal-taking parameter here
    |
-   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoComputed` / `IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
+   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
 
 warning: `format!` prose in a text position is untranslatable verbatim text
   --> $DIR/main.rs:21:43
@@ -74,7 +74,7 @@ LL |     let _ = watch(flag.clone(), |f| text("x").visible(f));
    |                                                       |
    |                                                       reaches a signal-taking parameter here
    |
-   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoComputed` / `IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
+   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
 
 warning: this `watch` rebuilds its subtree to update a value the callee already tracks as a signal
   --> $DIR/main.rs:25:13
@@ -84,7 +84,7 @@ LL |     let _ = watch(name.clone(), |n| text(n.clone()));
    |                                          |
    |                                          reaches a signal-taking parameter here
    |
-   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoComputed` / `IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
+   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
 
 warning: this `watch` rebuilds its subtree to update a value the callee already tracks as a signal
   --> $DIR/main.rs:27:13
@@ -94,7 +94,7 @@ LL |     let _ = Dynamic::watch(count.clone(), |v| vstack((text(v.to_string()), 
    |                                                            |
    |                                                            reaches a signal-taking parameter here
    |
-   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoComputed` / `IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
+   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
 
 warning: this `watch` rebuilds its subtree to update a value the callee already tracks as a signal
   --> $DIR/main.rs:29:13
@@ -106,7 +106,7 @@ LL | |         vstack((text(v.to_string()), text("b"), text("c"), text("d")))
 LL | |     });
    | |______^
    |
-   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoComputed` / `IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
+   = help: pass the signal itself — `text!("{count}")` for text, or the signal to the `impl IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state
 
 warning: 10 warnings emitted
 

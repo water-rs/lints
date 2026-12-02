@@ -44,9 +44,8 @@ declare_lint_pass!(ManualMutedForeground => [MANUAL_MUTED_FOREGROUND]);
 /// `waterui_internal::view::ViewExt::foreground` — the call the lint rewrites.
 const FOREGROUND: &[&str] = &["waterui_internal", "view", "ViewExt", "foreground"];
 
-/// `waterui_internal::theme::color::MutedForeground` — the token `muted()`
-/// installs.
-const MUTED_FOREGROUND: &[&str] = &["waterui_internal", "theme", "color", "MutedForeground"];
+/// `waterui_color::token::MutedForeground` — the token `muted()` installs.
+const MUTED_FOREGROUND: &[&str] = &["waterui_color", "token", "MutedForeground"];
 
 /// Whether `arg` is a path naming the `MutedForeground` token — a unit
 /// struct, so value-position resolution lands on its constant ctor; the

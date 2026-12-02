@@ -11,7 +11,7 @@ fn main() {
     // Fires twice — `spacer()` and `spacer_min(8.0)` are both `Spacer`s.
     let _ = zstack((spacer(), text("a"), spacer_min(8.0)));
     // Fires — `ZStack::new` takes the same contents tuple.
-    let _ = ZStack::new(Alignment::Center, (text("a"), spacer()));
+    let _ = ZStack::new(Center, (text("a"), spacer()));
 
     // Silent — `vstack` has a main axis the spacer expands along.
     let _ = vstack((text("a"), spacer(), text("b")));

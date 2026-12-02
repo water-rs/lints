@@ -91,13 +91,7 @@ const STATE_MACRO: &str = "waterui_macros::state";
 /// `impl_extractor!` types, foreign hand impls like `ChromiumProxy`) reads a
 /// different channel and stays silent.
 const STATE_CHANNEL: &[&[&str]] = &[
-    &["waterui_internal", "runtime", "snackbar", "SnackbarManager"],
-    &[
-        "waterui_internal",
-        "runtime",
-        "fullscreen",
-        "FullScreenOverlayManager",
-    ],
+    &["waterui_controls", "snackbar", "SnackbarManager"],
     &["waterui_core", "components", "dynamic", "DynamicHandler"],
     &["waterui_navigation", "Navigator"],
     &["waterui_chromium", "controller", "ChromiumController"],

@@ -72,7 +72,7 @@ fn main() {
     // Silent — the body also reads a captured binding.
     let _ = flag
         .zip(&other_flag)
-        .map(move |(x, y)| x && y && third_flag.get());
+        .map(move |(x, y)| x && y && third_flag.snapshot());
     // Silent — `Iterator::zip`/`map` are not signal combinators.
     let _ = [1, 2].into_iter().zip([3, 4]).map(|(x, y)| x + y);
     // Silent — `Option::zip`/`map` are not signal combinators.

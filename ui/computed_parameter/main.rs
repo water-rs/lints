@@ -4,30 +4,30 @@
 #![allow(unknown_lints)]
 
 use waterui::prelude::*;
-use waterui::signal::IntoComputed;
+use waterui::signal::IntoSignal;
 use waterui::signal::Signal;
 
 // Fires: `pub` — every caller must erase a signal before calling.
 pub fn gauge(value: Computed<f32>) -> impl View {
-    let _ = value.get();
+    let _ = value.snapshot();
     text("gauge")
 }
 
 // Fires: `pub(crate)` — any visibility but private counts.
 pub(crate) fn label(text: &Computed<Str>) -> Str {
-    text.get()
+    text.snapshot()
 }
 
 // Fires: `pub(crate)` — a restricted but written qualifier.
 pub(crate) fn scoped(v: Computed<i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Silent: `pub(self)` is private no matter where it is written, and its
 // only call site passes a place.
 #[allow(clippy::needless_pub_self)]
 pub(self) fn self_vis(v: Computed<i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Silent: `const fn` — `.into_computed()` can never run in a const body.
@@ -40,7 +40,7 @@ pub const fn konst(v: &Computed<i32>) -> i32 {
 type Celsius = Computed<f32>;
 
 pub fn aliased(v: Celsius) -> f32 {
-    v.get()
+    v.snapshot()
 }
 
 pub struct Card;
@@ -48,7 +48,7 @@ pub struct Card;
 impl Card {
     // Fires: `pub` inherent method of a public type.
     pub fn new(title: Computed<Str>) -> Card {
-        let _ = title.get();
+        let _ = title.snapshot();
         Card
     }
 }
@@ -59,7 +59,7 @@ impl Priv {
     // Silent: `pub` on a private type names nothing outside the crate,
     // and a single erasing call site is under the private threshold.
     pub fn hidden(v: Computed<i32>) -> i32 {
-        v.get()
+        v.snapshot()
     }
 }
 
@@ -69,14 +69,14 @@ pub trait Widget {
 
     // Fires: a provided body — the `let` splices in like any other body.
     fn level(&self, v: Computed<f32>) -> f32 {
-        v.get()
+        v.snapshot()
     }
 }
 
 impl Widget for Card {
     // Silent: `impl Widget for Card` — the trait fixes the signature.
     fn value(&self, v: Computed<i32>) {
-        let _ = v.get();
+        let _ = v.snapshot();
     }
 }
 
@@ -89,65 +89,65 @@ impl View for Card {
 
 // Fires: private, but two call sites erase a signal into `Computed` for it.
 fn scaled(v: Computed<f32>) -> f32 {
-    v.get() * 2.0
+    v.snapshot() * 2.0
 }
 
 // Fires: private — two erasing call sites, one inside a closure; calls
 // in any body count.
 fn counted(v: Computed<i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Silent: private — a single erasing call site is under the threshold.
 fn private(v: Computed<i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Silent: private — the only call site passes a place.
 fn outer(current: &Computed<i32>) -> i32 {
     // Silent: a `fn` item inside a body is not public API.
     fn inner(v: Computed<i32>) -> i32 {
-        v.get()
+        v.snapshot()
     }
     inner(current.clone())
 }
 
-// Silent: already `impl IntoComputed`.
-pub fn ok(v: impl IntoComputed<i32>) -> i32 {
-    v.into_computed().get()
+// Silent: already `impl IntoSignal`.
+pub fn ok(v: impl IntoSignal<i32>) -> i32 {
+    v.into_computed().snapshot()
 }
 
 // Silent: `impl Signal` already accepts any signal.
 pub fn any_signal(v: impl Signal<Output = i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Silent: `Option<Computed<T>>` is not a bare `Computed`.
 pub fn maybe(v: Option<Computed<i32>>) -> i32 {
-    v.map(|v| v.get()).unwrap_or(0)
+    v.map(|v| v.snapshot()).unwrap_or(0)
 }
 
 // Silent: `Vec<Computed<T>>` is not a bare `Computed`.
 pub fn listed(v: Vec<Computed<i32>>) -> i32 {
-    v.iter().map(|v| v.get()).sum()
+    v.iter().map(|v| v.snapshot()).sum()
 }
 
 // Silent: `Binding` is bidirectional — it stays as it is.
 pub fn bound(b: Binding<i32>) -> i32 {
-    b.get()
+    b.snapshot()
 }
 
 // Silent: `#[expect(computed_parameter)]` is fulfilled at the item —
 // nothing is emitted.
 #[expect(computed_parameter, reason = "the C-facing wrapper keeps `Computed`")]
 pub fn expected(v: Computed<i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Silent: `v @ _` is not a plain binding — there is no text to rebind.
 #[allow(clippy::redundant_pattern)]
 pub fn rebound(v @ _: Computed<i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Silent: `extern "C"` — an `impl Trait` parameter has no C ABI.
@@ -156,20 +156,20 @@ pub fn rebound(v @ _: Computed<i32>) -> i32 {
     reason = "the point is the extern ABI, not FFI safety"
 )]
 pub extern "C" fn ffi(v: Computed<i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Silent: `#[unsafe(no_mangle)]` exports the signature as-is.
 #[unsafe(no_mangle)]
 pub fn exported(v: Computed<i32>) -> i32 {
-    v.get()
+    v.snapshot()
 }
 
 // Fires: `mut` parameter — the inserted binding is `let mut`.
 pub fn knob(mut level: Computed<f32>) -> f32 {
-    let _ = level.get();
+    let _ = level.snapshot();
     level = Computed::constant(0.0);
-    level.get()
+    level.snapshot()
 }
 
 // Fires: the body holds only a comment — the `let` is spliced inside the
@@ -185,7 +185,7 @@ trait Meter {
 
 impl Meter for Card {
     fn read(&self, v: Computed<i32>) {
-        let _ = v.get();
+        let _ = v.snapshot();
     }
 }
 
@@ -196,7 +196,7 @@ macro_rules! via_ty {
         // signature only and notes that.
         pub fn generated(v: $t) -> i32 {
             let _ = v.clone();
-            v.get()
+            v.snapshot()
         }
     };
 }
@@ -204,25 +204,25 @@ macro_rules! via_ty {
 via_ty!(Computed<i32>);
 
 mod inner {
-    use waterui::prelude::*;
+    use waterui::{Computed, Signal as _};
 
-    // Fires: `IntoComputed` is not in scope here — the fix inserts
-    // `use waterui::signal::IntoComputed;`.
+    // Fires: `IntoSignal` is not in scope here — the fix inserts
+    // `use waterui::signal::IntoSignal;`.
     pub fn helper(v: Computed<i32>) -> i32 {
-        v.get()
+        v.snapshot()
     }
 
     // Fires: `pub(super)` — a written qualifier with restricted reach.
     pub(super) fn to_parent(v: Computed<i32>) -> i32 {
-        v.get()
+        v.snapshot()
     }
 
     mod deep {
-        use waterui::prelude::*;
+        use waterui::{Computed, Signal as _};
 
         // Fires: `pub(in crate::inner)` — a path qualifier two levels up.
         pub(in crate::inner) fn scoped(v: Computed<i32>) -> i32 {
-            v.get()
+            v.snapshot()
         }
     }
 
@@ -235,26 +235,26 @@ mod inner {
 mod conflict {
     use waterui::prelude::*;
 
-    /// A local trait taking the `IntoComputed` name.
-    pub trait IntoComputed {
+    /// A local trait taking the `IntoSignal` name.
+    pub trait IntoSignal {
         fn mark(&self) -> i32;
     }
 
-    impl IntoComputed for i32 {
+    impl IntoSignal for i32 {
         fn mark(&self) -> i32 {
             *self
         }
     }
 
-    // Fires: `IntoComputed` resolves to the local trait — the signature is
-    // rewritten `impl waterui::signal::IntoComputed<i32>`; the `impl` bound
+    // Fires: `IntoSignal` resolves to the local trait — the signature is
+    // rewritten `impl waterui::signal::IntoSignal<i32>`; the `impl` bound
     // puts `.into_computed()` in scope for the parameter, so no import is
     // needed.
     pub fn helper(v: Computed<i32>) -> i32 {
-        v.get()
+        v.snapshot()
     }
 
-    /// Keeps the local `IntoComputed` trait in use.
+    /// Keeps the local `IntoSignal` trait in use.
     pub fn marked() -> i32 {
         7.mark()
     }

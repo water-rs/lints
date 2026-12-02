@@ -26,8 +26,8 @@ fn header() -> Text {
     text("header")
 }
 
-fn item() -> Button<fn(&Environment)> {
-    button("item")
+fn item() -> impl View {
+    button("item").action(|| {})
 }
 
 /// Fires: `-> impl View` tail expression.
@@ -138,14 +138,12 @@ impl Greeter {
 fn main() {
     // Fires: `AnyView::new` as an argument to an `impl View` parameter.
     let _ = scroll(AnyView::new(text("a")));
-    // Fires: `.anyview()` in the same position.
-    let _ = scroll(text("a").anyview());
     // Fires: argument to a generic `View` bound.
     let _ = takes_view(AnyView::new(text("a")));
-    // Fires: element of a `TupleViews` argument — the tuple rides with its
+    // Fires: element of a `ViewSequence` argument — the tuple rides with its
     // container.
     let _ = vstack((AnyView::new(text("a")), text("b")));
-    // Fires once: a same-type array argument to `TupleViews` — stripping must
+    // Fires once: a same-type array argument to `ViewSequence` — stripping must
     // keep the elements homogeneous, so one diagnostic covers both elements.
     let _ = vstack([AnyView::new(text("a")), AnyView::new(text("b"))]);
     // Fires: tail of a `ViewBuilder` closure argument.
@@ -159,11 +157,9 @@ fn main() {
         }
         AnyView::new(text("b"))
     });
-    // Fires: `AnyView::new` as the receiver of `.anyview()` — `Self: View`.
-    let _ = AnyView::new(text("a")).anyview();
     // `redundant_anyview` only: the argument position accepts `impl View`,
     // but the value erased is already an `AnyView`, so this lint steps aside.
-    let v: AnyView = text("a").anyview();
+    let v: AnyView = AnyView::new(text("a"));
     let _ = scroll(AnyView::new(v));
 
     // Fires: `.overlay` takes `impl View` on its parameter, so the erasure
@@ -181,7 +177,7 @@ fn main() {
     // return keeps the erasure.
     let collected: Vec<AnyView> = [text("a"), text("b")]
         .into_iter()
-        .map(|v| v.anyview())
+        .map(AnyView::new)
         .collect();
     let _ = collected.len();
     // Silent: a concrete `AnyView` parameter.

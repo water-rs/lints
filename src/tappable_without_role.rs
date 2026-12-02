@@ -14,9 +14,7 @@ use crate::tap_gesture::{control_name, is_tap_call};
 declare_waterui_lint! {
     /// ### What it does
     ///
-    /// Flags `ViewExt` tap-gesture modifiers — `.on_tap(..)`,
-    /// `.on_tap_gesture(..)`, `.on_tap_gesture_count(..)`,
-    /// `.on_tap_haptic(..)`, `.on_tap_haptic_default(..)`, and
+    /// Flags `ViewExt` tap-gesture modifiers — `.on_tap(..)` and
     /// `.gesture(..)` with a `TapGesture` argument — on a view that is not a
     /// control and whose modifier chain carries no `.a11y_role(..)` or
     /// `.a11y_label(..)`.

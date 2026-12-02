@@ -14,8 +14,8 @@ LL | #![warn(tappable_without_role)]
 warning: a tap gesture on a view with no accessibility role or label
   --> $DIR/main.rs:17:44
    |
-LL |     let _ = hstack((text("a"), text("b"))).on_tap_gesture(|| {});
-   |                                            ^^^^^^^^^^^^^^^^^^^^^
+LL |     let _ = hstack((text("a"), text("b"))).on_tap(|| {});
+   |                                            ^^^^^^^^^^^^^
    |
    = help: assistive technology and `waterui-testing` queries cannot find this tappable region; add `.a11y_role(AccessibilityRole::Button)` and `.a11y_label(..)`, or use `button(..)`
 
@@ -30,8 +30,8 @@ LL |     let _ = text("a").padding().on_tap(|| {});
 warning: a tap gesture on a view with no accessibility role or label
   --> $DIR/main.rs:21:23
    |
-LL |     let _ = text("a").gesture(TapGesture::new(), || {});
-   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+LL |     let _ = text("a").gesture(TapGesture::new(), |_| {});
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: assistive technology and `waterui-testing` queries cannot find this tappable region; add `.a11y_role(AccessibilityRole::Button)` and `.a11y_label(..)`, or use `button(..)`
 

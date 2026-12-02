@@ -1,13 +1,9 @@
 //! `positional_state_ambiguity` fixture: two `State<T>` parameters of the
 //! same `T` in one handler bind to `.state(..)` calls by position — warn.
-//! Different `T`s, a single `State`, a `Use<T>` neighbour, and a handler
+//! Different `T`s, a single `State`, an `Environment` neighbour, and a handler
 //! taking nothing stay silent.
 
-use waterui::extract::Use;
 use waterui::prelude::*;
-
-#[derive(Clone)]
-struct Config;
 
 fn both(State(a): State<Binding<i32>>, State(b): State<Binding<i32>>) {
     a.set(1);
@@ -64,14 +60,12 @@ fn main() {
         .action(|State(x): State<Binding<i32>>| x.set(1))
         .state(&a);
 
-    // Silent — `Use<Config>` extracts an environment value by type, not position.
+    // Silent — `Environment` extracts the environment, not a `.state()` slot.
     let _ = button("cfg")
-        .action(|State(x): State<Binding<i32>>, Use(config): Use<Config>| {
+        .action(|State(x): State<Binding<i32>>, _env: Environment| {
             x.set(1);
-            let _ = config;
         })
-        .state(&a)
-        .with(Config);
+        .state(&a);
 
     // Silent — a handler with no parameters.
     let _ = button("none").action(|| {});

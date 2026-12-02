@@ -25,25 +25,32 @@ use rustc_span::{Span, Spanned};
 use crate::def_path::def_path_eq;
 use crate::param_bounds::{BoundTarget, call_arg_all_bounds_in, call_args, implemented_trait_item};
 
-/// `waterui_graphics::color::Color`.
-pub(crate) const COLOR: &[&str] = &["waterui_graphics", "color", "Color"];
+/// `waterui_color::Color`.
+pub(crate) const COLOR: &[&str] = &["waterui_color", "Color"];
 
-/// `waterui_graphics::color::ResolvedColor` — the `Resolvable::Resolved`
+/// `cherenkov_record::color::WorkingColor` — the `Resolvable::Resolved`
 /// output a wrapped color value must have.
-const RESOLVED_COLOR: &[&str] = &["waterui_graphics", "color", "ResolvedColor"];
+const RESOLVED_COLOR: &[&str] = &["cherenkov_record", "color", "WorkingColor"];
 
-/// `core::convert::Into` — the `Into<Color>` parameter bound.
+/// `core::convert::Into` — legacy `Into<Color>` parameter bound.
 pub(crate) const INTO: &[&str] = &["core", "convert", "Into"];
 
-/// `waterui_internal::appearance::background::IntoBackground` — the
+/// `nami::reactive_core::signal::IntoSignal` — the `impl IntoSignal<Color>`
+/// parameter bound on modifiers and components.
+pub(crate) const INTO_SIGNAL: &[&str] = &["nami", "reactive_core", "signal", "IntoSignal"];
+
+/// `waterui_shape::background::IntoBackground` — the
 /// `.background(..)` bound; `Srgb`/`P3`/`Oklch`/`WithOpacity` are `View`s, so
 /// the colorspace value passes as a background too.
-pub(crate) const INTO_BACKGROUND: &[&str] = &[
-    "waterui_internal",
-    "appearance",
-    "background",
-    "IntoBackground",
-];
+pub(crate) const INTO_BACKGROUND: &[&str] = &["waterui_shape", "background", "IntoBackground"];
+
+/// `waterui_graphics::paint::IntoPaint` — the `.fill(..)` / `.stroke(..)`
+/// bound; `ColorPaint` accepts any `IntoSignal<Color>`.
+pub(crate) const INTO_PAINT: &[&str] = &["waterui_graphics", "paint", "IntoPaint"];
+
+/// `waterui_graphics::paint::ColorPaint` — the `Marker` type argument for
+/// color paints on `IntoPaint<M>`.
+const COLOR_PAINT: &[&str] = &["waterui_graphics", "paint", "ColorPaint"];
 
 /// `core::convert::From::from` — for `Color::from(e)` the trait-impl method
 /// normalizes here.
@@ -53,15 +60,15 @@ const FROM: &[&str] = &["core", "convert", "From", "from"];
 /// normalize here.
 const INTO_INTO: &[&str] = &["core", "convert", "Into", "into"];
 
-/// `waterui_graphics::color::Color::new`.
-const COLOR_NEW: &[&str] = &["waterui_graphics", "color", "Color", "new"];
+/// `waterui_color::Color::new`.
+const COLOR_NEW: &[&str] = &["waterui_color", "Color", "new"];
 
 /// `core::marker::Sized` — implicit on every parameter, so it is not an
 /// extra bound the rewrite goes unverified against.
 pub(crate) const SIZED: &[&str] = &["core", "marker", "Sized"];
 
 /// The parameter bounds a colorspace value may be passed to directly.
-pub(crate) const COLOR_PARAM_BOUNDS: &[&[&str]] = &[INTO, INTO_BACKGROUND];
+pub(crate) const COLOR_PARAM_BOUNDS: &[&[&str]] = &[INTO, INTO_SIGNAL, INTO_BACKGROUND, INTO_PAINT];
 
 /// A `Color` associated constructor that pre-erases a colorspace value,
 /// paired with the colorspace constructor the fix names.
@@ -157,9 +164,9 @@ pub(crate) struct Flag<'tcx> {
 /// The `DefId`s the analysis resolves once per pass.
 #[derive(Clone, Copy)]
 pub(crate) struct Defs {
-    /// `waterui_graphics::color::Srgb`.
+    /// `waterui_color::Srgb`.
     pub srgb: DefId,
-    /// `waterui_graphics::color::P3`.
+    /// `waterui_color::P3`.
     pub p3: DefId,
     /// `waterui_core::resolve::Resolvable`.
     resolvable: DefId,
@@ -169,8 +176,8 @@ pub(crate) struct Defs {
 /// dependency graph.
 pub(crate) fn defs(cx: &LateContext<'_>) -> Option<Defs> {
     Some(Defs {
-        srgb: lookup(cx.tcx, "waterui_graphics::color::Srgb")?,
-        p3: lookup(cx.tcx, "waterui_graphics::color::P3")?,
+        srgb: lookup(cx.tcx, "waterui_color::Srgb")?,
+        p3: lookup(cx.tcx, "waterui_color::P3")?,
         resolvable: lookup(cx.tcx, "waterui_core::resolve::Resolvable")?,
     })
 }
@@ -179,9 +186,14 @@ fn lookup(tcx: TyCtxt<'_>, path: &str) -> Option<DefId> {
     lookup_path_str(tcx, PathNS::Type, path).first().copied()
 }
 
-/// Whether `ty` is `waterui_graphics::color::Color`.
+/// Whether `ty` is `waterui_color::Color`.
 fn is_color(cx: &LateContext<'_>, ty: Ty<'_>) -> bool {
     matches!(ty.kind(), TyKind::Adt(adt, _) if def_path_eq(cx, adt.did(), COLOR))
+}
+
+/// Whether `ty` is `waterui_graphics::paint::ColorPaint`.
+fn is_color_paint(cx: &LateContext<'_>, ty: Ty<'_>) -> bool {
+    matches!(ty.kind(), TyKind::Adt(adt, _) if def_path_eq(cx, adt.did(), COLOR_PAINT))
 }
 
 /// Whether the literal can be typed `param` — an unsuffixed literal's
@@ -214,17 +226,25 @@ fn literal_fits(lit: &Spanned<LitKind>, param: Ty<'_>) -> bool {
     }
 }
 
-/// Whether `target` is the `Into<Color>` or `IntoBackground` bound — a
-/// parameter position that takes a colorspace value directly. The check
-/// reads the bound as declared: `binding<T>(x: impl Into<T>)` resolved to
-/// `Into<Color>` at a call site is not a color position — its parameter
-/// takes whatever `T` the caller picks, and passing an `Srgb` where `T`
-/// is `Color` would change the `Binding`'s type, not just its value.
+/// Whether `target` is the `Into<Color>`, `IntoSignal<Color>`,
+/// `IntoBackground`, or `IntoPaint` bound — a parameter position that takes a
+/// colorspace value directly. The check for `Into`/`IntoSignal` reads the
+/// bound as declared: `binding<T>(x: impl Into<T>)` resolved to `Into<Color>`
+/// at a call site is not a color position — its parameter takes whatever `T`
+/// the caller picks, and passing an `Srgb` where `T` is `Color` would change
+/// the `Binding`'s type, not just its value.
 pub(crate) fn color_bound(cx: &LateContext<'_>, target: &BoundTarget<'_>) -> bool {
     if def_path_eq(cx, target.trait_did, INTO_BACKGROUND) {
         return true;
     }
-    def_path_eq(cx, target.trait_did, INTO)
+    if def_path_eq(cx, target.trait_did, INTO_PAINT) {
+        return target
+            .args
+            .first()
+            .and_then(|arg| arg.as_type())
+            .is_some_and(|ty| is_color_paint(cx, ty));
+    }
+    (def_path_eq(cx, target.trait_did, INTO) || def_path_eq(cx, target.trait_did, INTO_SIGNAL))
         && target
             .declared_args
             .first()
@@ -232,14 +252,24 @@ pub(crate) fn color_bound(cx: &LateContext<'_>, target: &BoundTarget<'_>) -> boo
             .is_some_and(|ty| is_color(cx, ty))
 }
 
-/// `impl Into<Color>` or `impl IntoBackground` — the bound the diagnostic
-/// names.
+/// `impl Into<Color>`, `impl IntoSignal<Color>`, `impl IntoBackground`, or
+/// `impl IntoPaint` — the bound the diagnostic names.
 pub(crate) fn bound_name(cx: &LateContext<'_>, targets: &[BoundTarget<'_>]) -> &'static str {
     if targets
         .iter()
         .any(|target| def_path_eq(cx, target.trait_did, INTO_BACKGROUND))
     {
         "IntoBackground"
+    } else if targets
+        .iter()
+        .any(|target| def_path_eq(cx, target.trait_did, INTO_PAINT))
+    {
+        "IntoPaint"
+    } else if targets
+        .iter()
+        .any(|target| def_path_eq(cx, target.trait_did, INTO_SIGNAL))
+    {
+        "IntoSignal<Color>"
     } else {
         "Into<Color>"
     }
@@ -296,7 +326,7 @@ fn analyze<'tcx>(cx: &LateContext<'tcx>, defs: Defs, expr: &'tcx Expr<'tcx>) -> 
             let norm = implemented_trait_item(cx.tcx, did);
             if let Some(row) = CTORS
                 .iter()
-                .find(|row| def_path_eq(cx, norm, &[COLOR[0], COLOR[1], COLOR[2], row.ctor]))
+                .find(|row| def_path_eq(cx, norm, &[COLOR[0], COLOR[1], row.ctor]))
             {
                 let ty_did = match row.ty {
                     "Srgb" => defs.srgb,

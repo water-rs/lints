@@ -37,7 +37,7 @@ declare_waterui_lint! {
 
 declare_lint_pass!(SpacerInZstack => [SPACER_IN_ZSTACK]);
 
-/// Z-stack constructors whose last parameter is the `TupleViews` contents:
+/// Z-stack constructors whose last parameter is the `ViewSequence` contents:
 /// the `zstack` free function and `ZStack::new`
 /// (`waterui-layout-0.3.2/src/stack/zstack.rs`).
 const ZSTACK_CTORS: &[&[&str]] = &[

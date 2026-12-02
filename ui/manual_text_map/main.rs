@@ -96,12 +96,12 @@ fn main() {
     );
     // Fires — the free `nami::map(sig, f)` spelling.
     let _ = text(map(count.clone(), |v| format!("{v}!")).computed());
-    // Fires — another signal's `.get()` inside the format is captured by
+    // Fires — another signal's `.snapshot()` inside the format is captured by
     // name. The `move` clone keeps the closure `'static`.
     let total2 = total.clone();
     let _ = text(
         count
-            .map(move |c| format!("{c} of {}", total2.get()))
+            .map(move |c| format!("{c} of {}", total2.snapshot()))
             .computed(),
     );
     // Fires — a plain `impl IntoText` parameter; only the argument is
@@ -137,15 +137,15 @@ fn main() {
 
     // Silent — the mapped string is set onto a `Binding`, not a text position.
     let log_line = count.map(|c| format!("count = {c}")).computed();
-    log.set(log_line.get());
+    log.set(log_line.snapshot());
     // Silent — the map only produces a new `Binding<String>`'s value.
-    let _stored: Binding<String> = binding(name.map(|v| format!("{v}!")).computed().get());
+    let _stored: Binding<String> = binding(name.map(|v| format!("{v}!")).computed().snapshot());
     // Silent — the `format!` never mentions the closure parameter.
     let _ = text(count.map(|_| format!("static {}", 0)).computed());
     // Silent — the closure doesn't produce a string.
     let _doubled = count.map(|c| c * 2);
     // Silent — a plain `String` sink is not a text position.
-    takes_string(name.map(|v| v.to_string()).computed().get());
+    takes_string(name.map(|v| v.to_string()).computed().snapshot());
     // Silent — already `text!`; the macro's own maps are not the user's.
     let _ = text!("{count}");
 

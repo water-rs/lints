@@ -26,13 +26,13 @@ declare_waterui_lint! {
     /// ### What it does
     ///
     /// Flags `Binding::set` and `CustomBinding::set` calls whose argument reads
-    /// the same binding back through `.get()` —
-    /// `count.set(count.get() + 1)` — including reads nested inside closures,
-    /// conditionals, and method calls in the argument.
+    /// the same binding back through `.snapshot()` —
+    /// `count.set(count.snapshot() + 1)` — including reads nested inside
+    /// closures, conditionals, and method calls in the argument.
     ///
     /// ### Why is this bad?
     ///
-    /// The `.get()` snapshots the value once, outside any subscription; by the
+    /// The `.snapshot()` reads the value once, outside any subscription; by the
     /// time `set` runs the read may already be stale, and the write notifies
     /// watchers a second time. `Binding` names the in-place mutation:
     /// `count.add_assign(1)` (and the other `<op>_assign` methods, for
@@ -44,8 +44,8 @@ declare_waterui_lint! {
     /// ### Example
     ///
     /// ```rust,ignore
-    /// count.set(count.get() + 1);
-    /// name.set(name.get() + "!");
+    /// count.set(count.snapshot() + 1);
+    /// name.set(name.snapshot() + "!");
     /// ```
     ///
     /// Use instead:
@@ -56,7 +56,7 @@ declare_waterui_lint! {
     /// ```
     pub SET_WITH_OWN_GET,
     style,
-    "a `set` that recomputes the binding from its own `get()` snapshot"
+    "a `set` that recomputes the binding from its own `snapshot()`"
 }
 
 declare_lint_pass!(SetWithOwnGet => [SET_WITH_OWN_GET]);
@@ -66,7 +66,7 @@ declare_lint_pass!(SetWithOwnGet => [SET_WITH_OWN_GET]);
 /// through [`implemented_trait_item`].
 const SET_PATHS: &[&[&str]] = &[BINDING_SET, &["nami_core", "CustomBinding", "set"]];
 
-const MESSAGE: &str = "this `set` recomputes the binding from its own `get()` snapshot";
+const MESSAGE: &str = "this `set` recomputes the binding from its own `snapshot()`";
 const GET_LABEL: &str = "the value read here is stale by the time `set` runs";
 const HELP: &str = "mutate in place with `b.<op>_assign(x)`, `b.append(x)`, `b.toggle()`, `*b.get_mut() op= x`, or `b.with_mut(|v| ..)`";
 

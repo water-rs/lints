@@ -17,7 +17,7 @@ use waterui::prelude::*;
 // file with `--test`: the only uses are the `#[waterui::test]`/`bench`
 // signatures, which rustc strips in non-test builds.
 #[cfg(test)]
-use waterui_testing::{OffscreenApp, PerfApp, SemanticApp, UiBuilder};
+use waterui_testing::{OffscreenApp, PerfApp, SemanticApp, TestStyle, UiBuilder};
 
 fn main() {
     // `#[test]` items are stripped in non-test builds; name the helpers here
@@ -75,7 +75,7 @@ async fn async_sleeps(app: &mut SemanticApp) {
 }
 
 // Fires — a sleep in a `#[waterui::bench]` body.
-#[waterui::bench(home)]
+#[waterui::bench(home, theme = TestStyle::new())]
 fn bench_sleeps(perf: &mut PerfApp) {
     std::thread::sleep(Duration::from_millis(16));
     let _ = perf;
@@ -96,7 +96,7 @@ fn calls_helper(app: &mut SemanticApp) {
 
 // Silent — `pump_for` is the sanctioned way to advance the animation clock
 // (offscreen sessions own `pump_for`).
-#[waterui::test(home, offscreen)]
+#[waterui::test(home, theme = TestStyle::new(), offscreen)]
 fn pumps(app: &mut OffscreenApp) {
     app.pump_for(Duration::from_millis(16));
 }

@@ -6,15 +6,15 @@
 
 use waterui::prelude::*;
 use waterui::reactive::constant;
-use waterui::signal::IntoComputed;
+use waterui::signal::IntoSignal;
 
 fn make_count() -> Binding<i32> {
     Binding::i32(0)
 }
 
-/// `value` is `impl IntoComputed`, not a `Signal` — `.into_computed()` is the
+/// `value` is `impl IntoSignal`, not a `Signal` — `.into_computed()` is the
 /// only spelling it has.
-fn takes(value: impl IntoComputed<i32>) -> Computed<i32> {
+fn takes(value: impl IntoSignal<i32>) -> Computed<i32> {
     // Silent — `value` is not a `Signal`; `value.computed()` would not compile.
     value.into_computed()
 }
@@ -31,7 +31,7 @@ fn main() {
     let _ = Computed::from(count.clone());
     // Fires — `.into()` whose target is `Computed<T>` over a signal.
     let _: Computed<i32> = count.clone().into();
-    // Fires — `IntoComputed::into_computed` is the blanket trait form.
+    // Fires — `IntoSignal::into_computed` is the blanket trait form.
     let _: Computed<i32> = count.clone().into_computed();
     // Fires — UFCS `Into::into` is the same conversion.
     let _: Computed<i32> = Into::into(count.clone());
@@ -50,7 +50,7 @@ fn main() {
     // `count.computed()` would be `Computed<i32>`, not `Computed<i64>`.
     let _: Computed<i64> = count.clone().into_computed();
     // Silent — `.into()` whose target is not `Computed`.
-    let _: Vec<u8> = name.get().into();
-    // Silent — the `impl IntoComputed` helper stays as written.
+    let _: Vec<u8> = name.snapshot().into();
+    // Silent — the `impl IntoSignal` helper stays as written.
     let _ = takes(count.clone());
 }

@@ -1,5 +1,5 @@
 //! `tappable_without_role` fixture: a tap-gesture modifier (`.on_tap`,
-//! `.on_tap_gesture`, `.gesture(TapGesture, ..)`) on a non-control view whose
+//! `.gesture(TapGesture, ..)`) on a non-control view whose
 //! chain carries no `.a11y_role`/`.a11y_label` warns; a role or label
 //! anywhere in the chain — below or above the tap — stays silent.
 
@@ -14,11 +14,11 @@ fn main() {
     // Fires — plain `text` is not a control and the chain carries no role.
     let _ = text("a").on_tap(|| {});
     // Fires — a stack has no accessibility identity of its own.
-    let _ = hstack((text("a"), text("b"))).on_tap_gesture(|| {});
+    let _ = hstack((text("a"), text("b"))).on_tap(|| {});
     // Fires — `.padding()` sits between `text` and the tap; still no role.
     let _ = text("a").padding().on_tap(|| {});
     // Fires — `gesture` with a `TapGesture` argument is a tap.
-    let _ = text("a").gesture(TapGesture::new(), || {});
+    let _ = text("a").gesture(TapGesture::new(), |_| {});
     // Fires — `a11y_hidden` is not a role or a label.
     let _ = text("a").on_tap(|| {}).a11y_hidden(true);
 

@@ -1,5 +1,5 @@
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:25:31
+  --> $DIR/main.rs:24:31
    |
 LL |     let count: Binding<i32> = binding(3);
    |                               ^^^^^^^^^^
@@ -12,7 +12,7 @@ LL +     let count = Binding::i32(3);
    |
 
 warning: this binding is seeded with its type's default
-  --> $DIR/main.rs:27:43
+  --> $DIR/main.rs:26:43
    |
 LL |     let selected: Binding<Option<Item>> = binding(None);
    |                                           ^^^^^^^^^^^^^
@@ -25,7 +25,7 @@ LL +     let selected = Binding::<Option<Item>>::default();
    |
 
 warning: this `watch` rebuilds every row whenever the collection changes
-  --> $DIR/main.rs:31:13
+  --> $DIR/main.rs:30:13
    |
 LL |       let _ = watch(items.clone(), |items| {
    |               ^     ------------- `Vec<Item>` is a collection — `watch` replaces the whole subtree on every change
@@ -35,38 +35,38 @@ LL | |         vstack((text(items.len().to_string()),))
 LL | |     });
    | |______^
    |
-   = help: render a changing set of views over a reactive collection: `Lazy::for_each(list, |item| ..)`, `List::for_each`, or `VStack::for_each` with `reactive::collection::List<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
+   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
    = note: `#[warn(watch_over_collection)]` on by default
 
 warning: this `watch` rebuilds every row whenever the collection changes
-  --> $DIR/main.rs:35:13
+  --> $DIR/main.rs:34:13
    |
 LL |     let _ = Dynamic::watch(names, |names| vstack((text(names.len().to_string()),)));
    |             ^^^^^^^^^^^^^^^-----^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |                            |
-   |                            `Vec<String>` is a collection — `watch` replaces the whole subtree on every change
+   |                            `Vec<Item>` is a collection — `watch` replaces the whole subtree on every change
    |
-   = help: render a changing set of views over a reactive collection: `Lazy::for_each(list, |item| ..)`, `List::for_each`, or `VStack::for_each` with `reactive::collection::List<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
+   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
 
 warning: this `watch` rebuilds every row whenever the collection changes
-  --> $DIR/main.rs:37:13
+  --> $DIR/main.rs:36:13
    |
 LL |     let _ = watch(items.clone(), render);
    |             ^^^^^^-------------^^^^^^^^^
    |                   |
    |                   `Vec<Item>` is a collection — `watch` replaces the whole subtree on every change
    |
-   = help: render a changing set of views over a reactive collection: `Lazy::for_each(list, |item| ..)`, `List::for_each`, or `VStack::for_each` with `reactive::collection::List<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
+   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
 
 warning: this `watch` rebuilds every row whenever the collection changes
-  --> $DIR/main.rs:39:13
+  --> $DIR/main.rs:38:13
    |
 LL |     let _ = watch(fixed, |fixed| text(fixed.len().to_string()));
    |             ^^^^^^-----^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |                   |
    |                   `[i32; 3]` is a collection — `watch` replaces the whole subtree on every change
    |
-   = help: render a changing set of views over a reactive collection: `Lazy::for_each(list, |item| ..)`, `List::for_each`, or `VStack::for_each` with `reactive::collection::List<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
+   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
 
 warning: 6 warnings emitted
 

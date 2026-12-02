@@ -1,5 +1,5 @@
 warning: this binding has a dedicated constructor
-  --> $DIR/main.rs:18:31
+  --> $DIR/main.rs:19:31
    |
 LL |     let flag: Binding<bool> = binding(true);
    |                               ^^^^^^^^^^^^^
@@ -11,8 +11,8 @@ LL -     let flag: Binding<bool> = binding(true);
 LL +     let flag = Binding::bool(true);
    |
 
-warning: this parameter takes `impl Into<Color>`; pass the colorspace value
-  --> $DIR/main.rs:22:30
+warning: this parameter takes `impl IntoSignal<Color>`; pass the colorspace value
+  --> $DIR/main.rs:23:30
    |
 LL |         text("a").foreground(Color::srgb(255, 0, 0)),
    |                              -----------^^^^^^^^^^^
@@ -22,12 +22,12 @@ LL |         text("a").foreground(Color::srgb(255, 0, 0)),
    = note: `#[warn(manual_color_erasure)]` on by default
 
 warning: a literal color in view code does not adapt to the color scheme
-  --> $DIR/main.rs:22:30
+  --> $DIR/main.rs:23:30
    |
 LL |         text("a").foreground(Color::srgb(255, 0, 0)),
    |                              ^^^^^^^^^^^^^^^^^^^^^^
    |
-   = help: use a theme token — `ForegroundColor`, `BackgroundColor`, `SurfaceColor`, `AccentColor`, `MutedForegroundColor` from `waterui::graphics::color` — or lift a brand color to a named constant
+   = help: use a theme token — `Foreground`, `Background`, `Surface`, `Accent`, `MutedForeground` from `waterui::theme::color` — or lift a brand color to a named constant
 note: the lint level is defined here
   --> $DIR/main.rs:8:9
    |
@@ -35,15 +35,15 @@ LL | #![warn(hardcoded_theme_value)]
    |         ^^^^^^^^^^^^^^^^^^^^^
 
 warning: a literal color in view code does not adapt to the color scheme
-  --> $DIR/main.rs:24:30
+  --> $DIR/main.rs:25:30
    |
 LL |         text("a").foreground(Srgb::new(0.2, 0.2, 0.2)),
    |                              ^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = help: use a theme token — `ForegroundColor`, `BackgroundColor`, `SurfaceColor`, `AccentColor`, `MutedForegroundColor` from `waterui::graphics::color` — or lift a brand color to a named constant
+   = help: use a theme token — `Foreground`, `Background`, `Surface`, `Accent`, `MutedForeground` from `waterui::theme::color` — or lift a brand color to a named constant
 
-warning: this parameter takes `impl Into<Color>`; pass the colorspace value
-  --> $DIR/main.rs:26:30
+warning: this parameter takes `impl IntoSignal<Color>`; pass the colorspace value
+  --> $DIR/main.rs:27:30
    |
 LL |         text("a").foreground(Color::srgb_hex("#ff8800")),
    |                              ---------------^^^^^^^^^^^
@@ -51,39 +51,39 @@ LL |         text("a").foreground(Color::srgb_hex("#ff8800")),
    |                              help: use `Srgb::from_hex`: `Srgb::from_hex`
 
 warning: a literal color in view code does not adapt to the color scheme
-  --> $DIR/main.rs:26:30
+  --> $DIR/main.rs:27:30
    |
 LL |         text("a").foreground(Color::srgb_hex("#ff8800")),
    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = help: use a theme token — `ForegroundColor`, `BackgroundColor`, `SurfaceColor`, `AccentColor`, `MutedForegroundColor` from `waterui::graphics::color` — or lift a brand color to a named constant
+   = help: use a theme token — `Foreground`, `Background`, `Surface`, `Accent`, `MutedForeground` from `waterui::theme::color` — or lift a brand color to a named constant
 
 warning: a literal font size in view code does not follow the typography scale
-  --> $DIR/main.rs:28:18
+  --> $DIR/main.rs:29:18
    |
-LL |         text("a").size(18.0),
-   |                  ^^^^^^^^^^^
+LL |         text("a").font_size(18.0),
+   |                  ^^^^^^^^^^^^^^^^
    |
    = help: use a semantic font — `.font(Title)`, `.font(Body)`, `.font(Caption)`, `.font(Headline)`, `.font(Footnote)` from `waterui::text::font`
 
 warning: a literal font size in view code does not follow the typography scale
-  --> $DIR/main.rs:30:40
+  --> $DIR/main.rs:31:41
    |
-LL |         text("a").font(Font::new(Title).size(20.0)),
-   |                                        ^^^^^^^^^^^
+LL |         text("a").font(Font::from(Title).font_size(20.0)),
+   |                                         ^^^^^^^^^^^^^^^^
    |
    = help: use a semantic font — `.font(Title)`, `.font(Body)`, `.font(Caption)`, `.font(Headline)`, `.font(Footnote)` from `waterui::text::font`
 
 warning: a literal font size in view code does not follow the typography scale
-  --> $DIR/main.rs:32:40
+  --> $DIR/main.rs:33:40
    |
-LL |         when(flag.clone(), || text("b").size(11.0)),
-   |                                        ^^^^^^^^^^^
+LL |         when(flag.clone(), || text("b").font_size(11.0)),
+   |                                        ^^^^^^^^^^^^^^^^
    |
    = help: use a semantic font — `.font(Title)`, `.font(Body)`, `.font(Caption)`, `.font(Headline)`, `.font(Footnote)` from `waterui::text::font`
 
-warning: this parameter takes `impl Into<Color>`; pass the colorspace value
-  --> $DIR/main.rs:40:30
+warning: this parameter takes `impl IntoSignal<Color>`; pass the colorspace value
+  --> $DIR/main.rs:41:30
    |
 LL |         text("a").foreground(Color::srgb(r, g, b)),
    |                              -----------^^^^^^^^^
@@ -91,15 +91,15 @@ LL |         text("a").foreground(Color::srgb(r, g, b)),
    |                              help: use `Srgb::new_u8`: `Srgb::new_u8`
 
 warning: a literal font size in view code does not follow the typography scale
-  --> $DIR/main.rs:49:18
+  --> $DIR/main.rs:50:18
    |
-LL |         text("a").size(13.0)
-   |                  ^^^^^^^^^^^
+LL |         text("a").font_size(13.0)
+   |                  ^^^^^^^^^^^^^^^^
    |
    = help: use a semantic font — `.font(Title)`, `.font(Body)`, `.font(Caption)`, `.font(Headline)`, `.font(Footnote)` from `waterui::text::font`
 
 warning: color components written as literals; write the color as `Srgb::from_hex("#1A4DE6")`
-  --> $DIR/main.rs:15:21
+  --> $DIR/main.rs:16:21
    |
 LL | const BRAND: Srgb = Srgb::new(0.1, 0.3, 0.9);
    |                     ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -113,7 +113,7 @@ LL + const BRAND: Srgb = Srgb::from_hex("#1A4DE6");
    |
 
 warning: color components written as literals; write the color as `Srgb::from_hex("#333333")`
-  --> $DIR/main.rs:24:30
+  --> $DIR/main.rs:25:30
    |
 LL |         text("a").foreground(Srgb::new(0.2, 0.2, 0.2)),
    |                              ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -125,7 +125,7 @@ LL +         text("a").foreground(Srgb::from_hex("#333333")),
    |
 
 warning: color components written as literals; write the color as `Color::srgb_hex("#010203")`
-  --> $DIR/main.rs:55:5
+  --> $DIR/main.rs:56:5
    |
 LL |     Color::srgb(1, 2, 3)
    |     ^^^^^^^^^^^^^^^^^^^^

@@ -41,9 +41,8 @@ declare_waterui_lint! {
 
 declare_lint_pass!(ListInScroll => [LIST_IN_SCROLL]);
 
-/// The calls that hand their single argument to a `ScrollView`: the `scroll`/
-/// `scroll_horizontal` free functions and the `ScrollView::vertical`/
-/// `ScrollView::horizontal` constructors they delegate to.
+/// The calls that hand their content view to a `ScrollView`: the `scroll`/
+/// `scroll_horizontal` free functions and `ScrollView::new(axis, content)`.
 const SCROLL_CALLS: &[&[&str]] = &[
     &["waterui_layout", "collections", "scroll", "scroll"],
     &[
@@ -57,14 +56,7 @@ const SCROLL_CALLS: &[&[&str]] = &[
         "collections",
         "scroll",
         "ScrollView",
-        "vertical",
-    ],
-    &[
-        "waterui_layout",
-        "collections",
-        "scroll",
-        "ScrollView",
-        "horizontal",
+        "new",
     ],
 ];
 
@@ -73,16 +65,16 @@ const SCROLL_CALLS: &[&[&str]] = &[
 /// only visible on the receiver chain.
 const METADATA: &[&str] = &["waterui_core", "components", "metadata", "Metadata"];
 
-/// `waterui_internal::component::list::{List, ListBuilder}` — a `ListBuilder`
+/// `waterui_controls::list::{List, ListBuilder}` — a `ListBuilder`
 /// is the `List` `.editing(..)`/`.on_delete(..)`/`.on_move(..)`/
 /// `.scroll_controller(..)` return.
 const LIST_TYPES: &[&[&str]] = &[
-    &["waterui_internal", "component", "list", "List"],
-    &["waterui_internal", "component", "list", "ListBuilder"],
+    &["waterui_controls", "list", "List"],
+    &["waterui_controls", "list", "ListBuilder"],
 ];
 
 const MESSAGE: &str = "a `List` inside `scroll(..)` is given unbounded height";
-const HELP: &str = "`List` scrolls itself and realises only the visible rows; drop the outer `scroll(..)`, or use `Lazy::for_each` inside the scroll view when a plain reactive sequence was wanted";
+const HELP: &str = "`List` scrolls itself and realises only the visible rows; drop the outer `scroll(..)`, or use `VStack::for_each` inside the scroll view when a plain reactive sequence was wanted";
 
 /// Whether `ty` — references peeled — is an ADT defined at one of `paths`.
 fn is_ty(cx: &LateContext<'_>, ty: Ty<'_>, paths: &[&[&'static str]]) -> bool {
@@ -96,8 +88,13 @@ impl<'tcx> LateLintPass<'tcx> for ListInScroll {
         if expr.span.from_expansion() {
             return;
         }
-        let ExprKind::Call(_, [content]) = expr.kind else {
+        let ExprKind::Call(_, args) = expr.kind else {
             return;
+        };
+        let content = match args {
+            [content] => content,
+            [_, content] => content,
+            _ => return,
         };
         let typeck = cx.typeck_results();
         if !is_call_to(cx, typeck, expr, SCROLL_CALLS) {

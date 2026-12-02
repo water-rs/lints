@@ -19,7 +19,7 @@ fn main() {
     let _ = watch(count.clone(), |v| text(v.to_string()));
     // Fires — `v` reaches `text` as a `format!` argument.
     let _ = watch(count.clone(), |v| text(format!("{v} left")));
-    // Fires — `f` reaches `visible`'s `IntoComputed<bool>` parameter.
+    // Fires — `f` reaches `visible`'s `IntoSignal<bool>` parameter.
     let _ = watch(flag.clone(), |f| text("x").visible(f));
     // Fires — `n` reaches `text`'s `IntoText` parameter through `.clone()`.
     let _ = watch(name.clone(), |n| text(n.clone()));

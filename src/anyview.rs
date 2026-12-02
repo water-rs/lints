@@ -14,15 +14,12 @@ pub(crate) const ANYVIEW: &[&str] = &["waterui_core", "components", "anyview", "
 pub(crate) const ANYVIEW_NEW: &[&str] =
     &["waterui_core", "components", "anyview", "AnyView", "new"];
 
-/// `ViewExt::anyview` — the extension method producing `AnyView`.
-pub(crate) const ANYVIEW_EXT: &[&str] = &["waterui_internal", "view", "ViewExt", "anyview"];
-
 /// The erasure-producing calls, by defining-crate path.
-const ERASURE_CALLS: &[&[&str]] = &[ANYVIEW_NEW, ANYVIEW_EXT];
+const ERASURE_CALLS: &[&[&str]] = &[ANYVIEW_NEW];
 
-/// The view `expr` erases — the argument of `AnyView::new(v)` or the receiver
-/// of `v.anyview()`/`ViewExt::anyview(v)` — when `expr` is exactly such a
-/// call. `typeck` must be the `TypeckResults` of the body containing `expr`.
+/// The view `expr` erases — the argument of `AnyView::new(v)` — when `expr` is
+/// exactly such a call. `typeck` must be the `TypeckResults` of the body
+/// containing `expr`.
 pub(crate) fn erased_inner<'tcx>(
     cx: &LateContext<'tcx>,
     typeck: &TypeckResults<'tcx>,

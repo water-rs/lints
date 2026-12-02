@@ -71,7 +71,7 @@ LL | pub fn aliased(count: Count) -> i32 {
 help: the callee clones if it keeps the handle; callers pass `&b`
    |
 LL ~ pub fn aliased(count: &Count) -> i32 {
-LL |     count.get()
+LL |     count.snapshot()
 ...
 LL |     let _ = keep(on.clone());
 LL ~     let _ = aliased(&count);
@@ -139,7 +139,7 @@ help: the callee clones if it keeps the handle; callers pass `&b`
 LL ~     fn bind(&self, on: &Binding<bool>);
 LL |
 ...
-LL |     let _ = row.selected.get();
+LL |     let _ = row.selected.snapshot();
 LL ~     Watcher::bind(&row, &on);
    |
 
@@ -164,7 +164,7 @@ LL | fn render(item: Binding<i32>) -> i32 {
 help: the callee clones if it keeps the handle; callers pass `&b`
    |
 LL ~ fn render(item: &Binding<i32>) -> i32 {
-LL |     item.get()
+LL |     item.snapshot()
 ...
 LL |     Private::bind(&row, Binding::bool(false));
 LL ~     let _ = render(&count);

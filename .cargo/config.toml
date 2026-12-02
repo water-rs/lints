@@ -1,6 +1,14 @@
 [target.'cfg(all())']
 rustflags = ["-C", "linker=dylint-link"]
 
+[env]
+# Cherenkov's native Apple contract requires OS 26 APIs; its `cherenkov-gpu`
+# build script validates the deployment target and fails the build below the
+# floor. Set here because a dependency's own cargo config does not reach this
+# workspace.
+MACOSX_DEPLOYMENT_TARGET = "26.0"
+IPHONEOS_DEPLOYMENT_TARGET = "26.0"
+
 # For Rust versions 1.74.0 and onward, the following alternative can be used
 # (see https://github.com/rust-lang/cargo/pull/12535):
 # linker = "dylint-link"

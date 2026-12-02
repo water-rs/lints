@@ -22,7 +22,7 @@ declare_waterui_lint! {
     ///
     /// ### Why is this bad?
     ///
-    /// Stack contents are `TupleViews`: a tuple is the framework's shape for
+    /// Stack contents are `ViewSequence`: a tuple is the framework's shape for
     /// a fixed set of children and `Vec` is the shape for a dynamic one. A
     /// literal `vec![..]` allocates a vector the layout immediately repacks,
     /// and reads as if the children were computed rather than fixed.
@@ -86,7 +86,7 @@ declare_lint_pass!(FixedChildrenInVec => [
     push_loop_seed::PUSH_LOOP_SEED,
 ]);
 
-/// Stack constructors whose contents parameter is `impl TupleViews`: the
+/// Stack constructors whose contents parameter is `impl ViewSequence`: the
 /// `vstack`/`hstack`/`zstack` free functions (sole argument) and the
 /// `VStack`/`HStack`/`ZStack` `new` constructors (last argument) —
 /// `waterui-layout-0.3.2/src/stack/{vstack,hstack,zstack}.rs`.
@@ -99,18 +99,17 @@ const STACK_CTORS: &[&[&str]] = &[
     &["waterui_layout", "stack", "zstack", "ZStack", "new"],
 ];
 
-/// `nami::data::collection::List::new` — `ReactiveList::new()` in facade
-/// spelling (`nami-0.11.2/src/data/collection.rs`).
-const LIST_NEW: &[&str] = &["nami", "data", "collection", "List", "new"];
+/// `nami::data::collection::StateList::new`.
+const LIST_NEW: &[&str] = &["nami", "data", "collection", "StateList", "new"];
 
-/// `nami::data::collection::List::push`.
-const LIST_PUSH: &[&str] = &["nami", "data", "collection", "List", "push"];
+/// `nami::data::collection::StateList::push`.
+const LIST_PUSH: &[&str] = &["nami", "data", "collection", "StateList", "push"];
 
 const VEC_MSG: &str = "a fixed set of children as `vec!`";
 const VEC_HELP: &str = "use a tuple for a fixed set of children";
-const SEED_MSG: &str = "a `ReactiveList` seeded by a push loop";
-const SEED_LET_LABEL: &str = "the `ReactiveList` is created empty here";
-const SEED_HELP: &str = "`ReactiveList::from(vec)` seeds in one move; map first, then convert: `ReactiveList::from(items.into_iter().map(f).collect::<Vec<_>>())`";
+const SEED_MSG: &str = "a `StateList` seeded by a push loop";
+const SEED_LET_LABEL: &str = "the `StateList` is created empty here";
+const SEED_HELP: &str = "`StateList::from(vec)` seeds in one move; map first, then convert: `StateList::from(items.into_iter().map(f).collect::<Vec<_>>())`";
 
 /// The expression of a single-expression block — `{ e }`, `{ e; }`, nested
 /// single-expression blocks, drop-temps peeled. `None` for any other shape:

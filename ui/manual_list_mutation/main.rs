@@ -15,20 +15,24 @@
 #![allow(unknown_lints)]
 #![warn(manual_list_mutation)]
 
-use waterui::reactive::collection::List as ReactiveList;
+use waterui::Identifiable;
+use waterui::reactive::collection::StateList as ReactiveList;
+
+#[derive(Identifiable, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Item(#[id] u32);
 
 struct State {
-    items: ReactiveList<u32>,
+    items: ReactiveList<Item>,
 }
 
 fn touch() {}
 
 fn main() {
-    let mut list = ReactiveList::from(vec![1u32, 2, 3]);
+    let mut list = ReactiveList::from(vec![Item(1), Item(2), Item(3)]);
 
-    // Fires — collapses to `list.push(9);`.
+    // Fires — collapses to `list.push(Item(9));`.
     let mut v = list.snapshot();
-    v.push(9);
+    v.push(Item(9));
     let _ = list.replace(v);
 
     // Fires — `let _ =` discard on `pop` collapses to `let _ = list.pop();`
@@ -43,9 +47,9 @@ fn main() {
     v.remove(0);
     let _ = list.replace(v);
 
-    // Fires — collapses to `list.insert(0, 9);`.
+    // Fires — collapses to `list.insert(0, Item(9));`.
     let mut v = list.snapshot();
-    v.insert(0, 9);
+    v.insert(0, Item(9));
     let _ = list.replace(v);
 
     // Fires — collapses to `list.clear();`.
@@ -58,10 +62,10 @@ fn main() {
     v.sort();
     let _ = list.replace(v);
 
-    // Fires — the block spelling; collapses to `list.push(8);`.
+    // Fires — the block spelling; collapses to `list.push(Item(8));`.
     let _ = list.replace({
         let mut v = list.snapshot();
-        v.push(8);
+        v.push(Item(8));
         v
     });
 
@@ -83,25 +87,25 @@ fn main() {
     // Fires — `Vec::default()` resolves to `Default::default`.
     let _ = list.replace(Vec::default());
 
-    // Fires — field receiver; collapses to `state.items.push(5);`.
-    let state = State {
-        items: ReactiveList::from(vec![0u32]),
+    // Fires — field receiver; collapses to `state.items.push(Item(5));`.
+    let mut state = State {
+        items: ReactiveList::from(vec![Item(0)]),
     };
     let mut v = state.items.snapshot();
-    v.push(5);
+    v.push(Item(5));
     let _ = state.items.replace(v);
 
     // Fires at `MaybeIncorrect` — the comment inside the replaced span
     // would be deleted by the fix.
     let mut v = list.snapshot();
     // a comment the suggestion would delete
-    v.push(6);
+    v.push(Item(6));
     let _ = list.replace(v);
 
     // Silent — two mutations between the snapshot and the `replace`.
     let mut v = list.snapshot();
-    v.push(1);
-    v.push(2);
+    v.push(Item(1));
+    v.push(Item(2));
     let _ = list.replace(v);
 
     // Silent — the mutation's result is bound, not discarded.
@@ -113,33 +117,33 @@ fn main() {
     // Silent — `v` is read after the `replace` (reinitialized first, since
     // `replace` moved it).
     let mut v = list.snapshot();
-    v.push(7);
+    v.push(Item(7));
     let _ = list.replace(v);
-    v = vec![1];
+    v = vec![Item(1)];
     let _ = v.len();
 
     // Silent — `retain` has no `List` counterpart.
     let mut v = list.snapshot();
-    v.retain(|x| *x > 1);
+    v.retain(|x| x.0 > 1);
     let _ = list.replace(v);
 
     // Silent — the `replace` result (the previous vector) is used.
     let mut v = list.snapshot();
-    v.push(6);
+    v.push(Item(6));
     let old = list.replace(v);
     let _ = old;
 
     // Silent — the `replace` runs on a different list than the snapshot.
-    let other = ReactiveList::from(vec![0u32]);
+    let mut other = ReactiveList::from(vec![Item(0)]);
     let mut v = list.snapshot();
-    v.push(4);
+    v.push(Item(4));
     let _ = other.replace(v);
 
     // Silent — the argument block's tail is itself a block with
     // statements; the rewrite would delete `touch()`.
     let _ = list.replace({
         let mut v = list.snapshot();
-        v.push(1);
+        v.push(Item(1));
         {
             touch();
             v
@@ -153,15 +157,15 @@ fn main() {
         touch();
         &mut v
     }
-    .push(1);
+    .push(Item(1));
     let _ = list.replace(v);
 
     // Silent — the mutation argument rebinds `list` between the snapshot's
     // receiver evaluation and the `replace`'s.
     let mut v = list.snapshot();
     v.push({
-        list = ReactiveList::from(vec![4u32]);
-        7
+        list = ReactiveList::from(vec![Item(4)]);
+        Item(7)
     });
     let _ = list.replace(v);
 
@@ -176,18 +180,18 @@ fn main() {
     reason = "the issue's canonical bare `replace` statement"
 )]
 fn bare_replace() {
-    let list = ReactiveList::from(vec![1u32, 2, 3]);
+    let mut list = ReactiveList::from(vec![Item(1), Item(2), Item(3)]);
 
-    // Fires — bare `list.replace(v);` collapses to `list.push(2);`.
+    // Fires — bare `list.replace(v);` collapses to `list.push(Item(2));`.
     let mut v = list.snapshot();
-    v.push(2);
+    v.push(Item(2));
     list.replace(v);
 
     // Fires — the bare block spelling; the suggestion fills the call's
-    // expression slot, producing `list.push(3);`.
+    // expression slot, producing `list.push(Item(3));`.
     list.replace({
         let mut v = list.snapshot();
-        v.push(3);
+        v.push(Item(3));
         v
     });
 

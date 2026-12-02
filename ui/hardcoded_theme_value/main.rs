@@ -1,5 +1,5 @@
 //! `hardcoded_theme_value` fixture: all-literal `Color::srgb*`/`Srgb::*`
-//! constructors and `Text`/`Font`/`StyledStr::size` calls warn inside
+//! constructors and `Text`/`Font`/`StyledStr::font_size` calls warn inside
 //! `-> impl View` functions, their nested closures, and `View::body`; theme
 //! tokens, semantic fonts, named constants, non-literal arguments, and
 //! literals outside view code stay silent.
@@ -9,6 +9,7 @@
 
 use waterui::prelude::*;
 use waterui::text::font::{Font, Title};
+use waterui::theme::color::Accent;
 use waterui::widget::condition::when;
 
 /// A brand color lifted to a named constant — the sanctioned spelling.
@@ -24,14 +25,14 @@ fn card() -> impl View {
         text("a").foreground(Srgb::new(0.2, 0.2, 0.2)),
         // Fires — literal `Color::srgb_hex` in view code.
         text("a").foreground(Color::srgb_hex("#ff8800")),
-        // Fires — literal `Text::size` in view code.
-        text("a").size(18.0),
-        // Fires — literal `Font::size` in view code.
-        text("a").font(Font::new(Title).size(20.0)),
-        // Fires — literal `Text::size` inside a nested `when` closure.
-        when(flag.clone(), || text("b").size(11.0)),
+        // Fires — literal `Text::font_size` in view code.
+        text("a").font_size(18.0),
+        // Fires — literal `Font::font_size` in view code.
+        text("a").font(Font::from(Title).font_size(20.0)),
+        // Fires — literal `Text::font_size` inside a nested `when` closure.
+        when(flag.clone(), || text("b").font_size(11.0)),
         // Silent — a theme token adapts to the color scheme.
-        text("a").foreground(AccentColor),
+        text("a").foreground(Accent),
         // Silent — a semantic font follows the typography scale.
         text("a").font(Title),
         // Silent — a named constant is the sanctioned brand-color spelling.
@@ -45,8 +46,8 @@ struct Card;
 
 impl View for Card {
     fn body(self, _env: &Environment) -> impl View {
-        // Fires — literal `Text::size` inside `View::body`.
-        text("a").size(13.0)
+        // Fires — literal `Text::font_size` inside `View::body`.
+        text("a").font_size(13.0)
     }
 }
 

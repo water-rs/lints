@@ -27,9 +27,8 @@ use crate::param_bounds::{
 declare_waterui_lint! {
     /// ### What it does
     ///
-    /// Flags an `s!(..)` (`nami_derive::s`, reached as
-    /// `waterui::reactive::s`) whose signal-of-`String` flows into an
-    /// `IntoText`/`IntoLabel` parameter — `text(..)`, `Text::new(..)`,
+    /// Flags an `s!(..)` (`nami::s`, reached as `waterui::reactive::s`) whose
+    /// signal-of-`String` flows into an `IntoText`/`IntoLabel` parameter — `text(..)`, `Text::new(..)`,
     /// `button(..)`, `.title(..)` — through the `.computed()`/
     /// `.into_computed()`/`Computed::new(..)` conversion the call needs, or
     /// through a `let`.
@@ -61,9 +60,8 @@ const MESSAGE: &str = "`s!` in a text position is untranslatable verbatim text; 
      the same signals through the catalog";
 const HELP: &str = "use `text!` so the sentence is one catalog key with slots";
 
-/// `nami_derive::s` — the `s!` proc macro, matched by def path, never by
-/// name.
-const S_MACRO: &[&str] = &["nami_derive", "s"];
+/// `nami::s` — the `s!` macro, matched by def path, never by name.
+const S_MACRO: &[&str] = &["nami", "s"];
 
 /// Callees whose whole call the `text!` rewrite replaces —
 /// `text(s!(..)..)`/`Text::new(s!(..)..)` become `text!(..)`; in any other
@@ -83,7 +81,7 @@ const S_CARRIERS: &[&[&str]] = &[
         "nami",
         "reactive_core",
         "signal",
-        "IntoComputed",
+        "IntoSignal",
         "into_computed",
     ],
     &[

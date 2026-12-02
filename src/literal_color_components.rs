@@ -59,8 +59,8 @@ enum Kind {
 /// A color constructor the lint rewrites to the hex spelling.
 struct Ctor {
     /// The constructor's `LateContext::get_def_path` segments — the defining
-    /// crate's path (`waterui_graphics::color::srgb::Srgb::new`), never a
-    /// facade re-export.
+    /// crate's path (`waterui_color::srgb::Srgb::new`), never a facade
+    /// re-export.
     def_path: &'static [&'static str],
     /// The component encoding.
     kind: Kind,
@@ -71,32 +71,32 @@ struct Ctor {
 
 const CTORS: &[Ctor] = &[
     Ctor {
-        def_path: &["waterui_graphics", "color", "srgb", "Srgb", "new"],
+        def_path: &["waterui_color", "srgb", "Srgb", "new"],
         kind: Kind::F32,
         color: false,
     },
     Ctor {
-        def_path: &["waterui_graphics", "color", "srgb", "Srgb", "new_u8"],
+        def_path: &["waterui_color", "srgb", "Srgb", "new_u8"],
         kind: Kind::U8,
         color: false,
     },
     Ctor {
-        def_path: &["waterui_graphics", "color", "srgb", "Srgb", "from_u32"],
+        def_path: &["waterui_color", "srgb", "Srgb", "from_u32"],
         kind: Kind::U32,
         color: false,
     },
     Ctor {
-        def_path: &["waterui_graphics", "color", "Color", "srgb"],
+        def_path: &["waterui_color", "Color", "srgb"],
         kind: Kind::U8,
         color: true,
     },
     Ctor {
-        def_path: &["waterui_graphics", "color", "Color", "srgb_f32"],
+        def_path: &["waterui_color", "Color", "srgb_f32"],
         kind: Kind::F32,
         color: true,
     },
     Ctor {
-        def_path: &["waterui_graphics", "color", "Color", "srgb_u32"],
+        def_path: &["waterui_color", "Color", "srgb_u32"],
         kind: Kind::U32,
         color: true,
     },

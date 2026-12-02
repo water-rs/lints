@@ -49,7 +49,7 @@ fn main() {
     };
     let _ = row.label;
     // Fires — `Str::from` of a `format!`, materialized into a `Binding<Str>`.
-    handle.set(name.map(|n| Str::from(format!("@{n}"))).get());
+    handle.set(name.map(|n| Str::from(format!("@{n}"))).snapshot());
     // Fires — `to_string`/`+` concatenation across a zip's two sources.
     let _ = first
         .zip(&last)

@@ -62,8 +62,8 @@ pub(crate) mod row_builder {
         ///
         /// Flags the same reactive-state constructors
         /// `state_created_in_rebuilt_scope` covers, inside the generator
-        /// closure of a row builder: `ForEach::new`, `Lazy::for_each`,
-        /// `List::for_each`, or `VStack`/`HStack`/`ZStack::for_each`.
+        /// closure of a row builder: `ForEach::new`, `List::for_each`, or
+        /// `VStack`/`HStack`/`ZStack::for_each`.
         ///
         /// ### Why is this bad?
         ///
@@ -75,7 +75,7 @@ pub(crate) mod row_builder {
         /// ### Example
         ///
         /// ```rust,ignore
-        /// Lazy::for_each(list, |item| {
+        /// VStack::for_each(list, |item| {
         ///     let selected = binding(false);
         ///     text(item.id.to_string()).visible(selected)
         /// })
@@ -85,7 +85,7 @@ pub(crate) mod row_builder {
         /// it in:
         ///
         /// ```rust,ignore
-        /// Lazy::for_each(list, |item| {
+        /// VStack::for_each(list, |item| {
         ///     text(item.id.to_string()).visible(item.selected.clone())
         /// })
         /// ```
@@ -102,9 +102,7 @@ declare_lint_pass!(StateCreatedInRebuiltScope => [
 
 /// Free functions and inherent associated functions that construct fresh
 /// reactive state: `binding(..)`, `Binding::container`/`custom`, the
-/// `impl_binding!` typed constructors
-/// (`nami-0.11.2/src/reactive_core/binding.rs`), `Container::new`, and
-/// `List::new`/`from_vec` (`nami-0.11.2/src/data/collection.rs`).
+/// `impl_binding!` typed constructors, `Container::new`, and `StateList::new`.
 const STATE_CTORS: &[&[&str]] = &[
     &["nami", "reactive_core", "binding", "binding"],
     &["nami", "reactive_core", "binding", "Binding", "container"],
@@ -119,12 +117,11 @@ const STATE_CTORS: &[&[&str]] = &[
     &["nami", "reactive_core", "binding", "Binding", "f64"],
     &["nami", "reactive_core", "binding", "Binding", "bool"],
     &["nami", "reactive_core", "binding", "Container", "new"],
-    &["nami", "data", "collection", "List", "new"],
-    &["nami", "data", "collection", "List", "from_vec"],
+    &["nami", "data", "collection", "StateList", "new"],
 ];
 
 /// Trait constructors that produce fresh reactive state when the result type
-/// is a state type: `Binding::default()`, `ReactiveList::from(vec)`, or
+/// is a state type: `Binding::default()`, `StateList::from(vec)`, or
 /// `value.into()` into one. The impl's method normalizes onto the trait item
 /// through `implemented_trait_item`.
 const CONVERSION_CTORS: &[&[&str]] = &[
@@ -137,13 +134,13 @@ const CONVERSION_CTORS: &[&[&str]] = &[
 const STATE_TYPES: &[&[&str]] = &[
     &["nami", "reactive_core", "binding", "Binding"],
     &["nami", "reactive_core", "binding", "Container"],
-    &["nami", "data", "collection", "List"],
+    &["nami", "data", "collection", "StateList"],
 ];
 
 const REBUILT_MSG: &str = "reactive state created inside a scope that is rebuilt on every change";
 const ROW_MSG: &str = "reactive state created inside a row builder";
 const CTOR_LABEL: &str =
-    "this `Binding`/`List` is recreated — and reset — each time the closure runs";
+    "this `Binding`/`StateList` is recreated — and reset — each time the closure runs";
 const REBUILT_SCOPE_LABEL: &str = "this closure runs again whenever the watched value changes";
 const ROW_SCOPE_LABEL: &str = "this closure runs again each time the row is rebuilt";
 const REBUILT_HELP: &str = "own the state one level up — in the enclosing body or the component — and move it into the closure";
@@ -186,7 +183,7 @@ fn is_state_ty(cx: &LateContext<'_>, ty: Ty<'_>) -> bool {
 }
 
 /// The span the scope label hangs on: the callee path for a plain call
-/// (`watch`, `when`, `Lazy::for_each`), the method name for a method call
+/// (`watch`, `when`, `VStack::for_each`), the method name for a method call
 /// (`.or(..)`, `.otherwise(..)`).
 fn callee_span(call: &Expr<'_>) -> Span {
     match call.kind {

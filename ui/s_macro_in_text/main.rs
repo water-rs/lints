@@ -6,10 +6,10 @@
 //! Signal-typed parameters and `text!` stay silent.
 
 use waterui::prelude::*;
-use waterui::reactive::signal::IntoComputed;
+use waterui::reactive::signal::IntoSignal;
 use waterui::reactive::{constant, s};
 
-fn keep(_: impl IntoComputed<String>) {}
+fn keep(_: impl IntoSignal<String>) {}
 
 fn main() {
     let name = constant("Alice");
@@ -30,12 +30,9 @@ fn main() {
     let msg = s!("Total: {price}").computed();
     let _ = text(msg);
 
-    // Silent: `s!` flows into an `IntoComputed<String>` parameter — the
+    // Silent: `s!` flows into an `IntoSignal<String>` parameter — the
     // signal stays a signal, no text position is involved.
     keep(s!("Hi {name}"));
-    // Silent: `.a11y_label` takes `IntoComputed<Str>`, not a
-    // `TEXT_PARAM_BOUNDS` bound.
-    let _ = text("x").a11y_label(s!("Hi {name}"));
     // Silent: `text!` is the remedy.
     let _ = text!("Hello {name}");
 }

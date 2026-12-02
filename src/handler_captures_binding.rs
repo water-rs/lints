@@ -62,12 +62,11 @@ declare_waterui_lint! {
 declare_lint_pass!(HandlerCapturesBinding => [HANDLER_CAPTURES_BINDING]);
 
 /// The reactive-handle types a handler must not capture, paired with the
-/// name the diagnostic calls them by (`nami`'s `List` is `ReactiveList` in
-/// the `waterui` facade).
+/// name the diagnostic calls them by.
 const CAPTURED_HANDLES: &[(&[&str], &str)] = &[
     (BINDING, "Binding"),
     (COMPUTED, "Computed"),
-    (&["nami", "data", "collection", "List"], "ReactiveList"),
+    (&["nami", "data", "collection", "StateList"], "StateList"),
 ];
 
 /// The `CAPTURED_HANDLES` name of `ty` — references peeled — or `None` for

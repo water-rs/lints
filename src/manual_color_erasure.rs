@@ -17,9 +17,10 @@ use crate::param_bounds::{BoundTarget, call_arg_all_bounds, call_arg_bounds, cal
 declare_waterui_lint! {
     /// ### What it does
     ///
-    /// Flags arguments passed to an `impl Into<Color>`/`impl IntoBackground`
-    /// parameter (`.foreground(..)`, `.border(..)`, `Circle::fill`,
-    /// `Border::new`, `Avatar::ring`, …) that erase the colorspace by hand:
+    /// Flags arguments passed to an `impl IntoSignal<Color>` /
+    /// `impl Into<Color>` / `impl IntoBackground` / `impl IntoPaint` parameter
+    /// (`.foreground(..)`, `.border(..)`, `Circle::fill`, `Border::new`,
+    /// `Avatar::ring`, …) that erase the colorspace by hand:
     /// `Color::srgb_f32(..)`/`Color::srgb(..)`/`Color::srgb_hex(..)`/
     /// `Color::srgb_u32(..)`/`Color::p3(..)`, and `e.into()`/`Into::into(e)`/
     /// `Color::from(e)`/`Color::new(e)` where `e` is already a

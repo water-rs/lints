@@ -25,7 +25,7 @@ fn main() {
     // the binding to `WindowState`.
     let _arg_path = binding(WindowState::default());
     _arg_path.set(WindowState { fullscreen: true });
-    let _fs = _arg_path.get().fullscreen;
+    let _fs = _arg_path.snapshot().fullscreen;
     // Fires — the call's turbofish also spells `T` (the argument wins).
     let _turbofish = binding::<WindowState>(WindowState::default());
     // Fires — `<WindowState as Default>::default()` spells `T` through the

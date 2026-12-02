@@ -4,7 +4,7 @@
 //! through value-keeping adapters (`.with(..)`, `.cached()`, `.computed()`),
 //! or through a `let` whose every use is such an argument. A signal also
 //! consumed as `f32` elsewhere, a closure that does more than convert, a
-//! cast to a non-`f32` type, and an `IntoComputed`/`Signal` parameter stay
+//! cast to a non-`f32` type, and an `IntoSignal`/`Signal` parameter stay
 //! silent. The fix deletes `.map(..)` — or rewrites it to `.clone()` when
 //! the receiver is a place that must not move.
 
@@ -12,7 +12,7 @@ use num_traits::ToPrimitive;
 use std::time::Duration;
 use waterui::animation::Animation;
 use waterui::prelude::*;
-use waterui::signal::IntoComputed;
+use waterui::signal::IntoSignal;
 use waterui::text::Text;
 
 struct Panel {
@@ -23,9 +23,9 @@ struct Knob {
     level: Binding<u8>,
 }
 
-/// An `impl IntoComputed<f32>` parameter — it does not perform the `f32`
+/// An `impl IntoSignal<f32>` parameter — it does not perform the `f32`
 /// conversion the way `IntoSignalF32` does.
-fn freeze(_: impl IntoComputed<f32>) {}
+fn freeze(_: impl IntoSignal<f32>) {}
 
 fn main() {
     // Fires — `Binding<f64>` through `.map(|v| v as f32)` and `.with(..)`
@@ -70,13 +70,13 @@ fn main() {
     // segment to `.clone()` rather than deleting it.
     let b: Binding<f64> = Binding::f64(1.0);
     let _ = text("a").opacity(b.map(|v| v as f32));
-    let _ = b.get();
+    let _ = b.snapshot();
 
     // Fires — `b2` is read again after the `let`; the fix is
     // `let y = b2.clone()`, still `MachineApplicable` for one consumer.
     let b2: Binding<f64> = Binding::f64(2.0);
     let y = b2.map(|v| v as f32);
-    let _ = b2.get();
+    let _ = b2.snapshot();
     let _ = text("a").opacity(y);
 
     // Fires — `b3` is bound outside the loop, so the next iteration reads it
@@ -96,9 +96,9 @@ fn main() {
     // the suggestion is `MaybeIncorrect`.
     let _ = text("a").opacity(Binding::f64(1.1).map(/* keep me */ |v| v as f32));
 
-    // Silent — `t` is also read as `f32` through `.get()`.
+    // Silent — `t` is also read as `f32` through `.snapshot()`.
     let t = Binding::f64(0.1).map(|v| v as f32);
-    let _ = t.get();
+    let _ = t.snapshot();
     let _ = text("a").opacity(t);
 
     // Silent — `d` also feeds `Text::display`'s `impl Signal` parameter.
@@ -129,9 +129,9 @@ fn main() {
     let panel = Panel {
         dim: Binding::f64(0.6).map(|v| v as f32).computed(),
     };
-    let _ = panel.dim.get();
+    let _ = panel.dim.snapshot();
 
-    // Silent — an `impl IntoComputed<f32>` parameter does not convert.
+    // Silent — an `impl IntoSignal<f32>` parameter does not convert.
     freeze(Binding::f64(0.7).map(|v| v as f32));
 
     // Silent — the `map` result is dropped, never reaching a parameter.

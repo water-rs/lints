@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 num-traits = "0.2.19"
-waterui = { version = "0.4.1", default-features = false }
+waterui = { version = "0.5.2", default-features = false }
 
 [[bin]]
 name = "needless_signal_cast"

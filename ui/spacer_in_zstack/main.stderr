@@ -24,10 +24,10 @@ LL |     let _ = zstack((spacer(), text("a"), spacer_min(8.0)));
    = help: a spacer expands along the stack axis and a Z stack has none, so this child is inert; position the layer with `.alignment(..)` on the `zstack`, or use `absolute((..))` for an edge-anchored overlay
 
 warning: `spacer()` has no axis inside a `zstack`
-  --> $DIR/main.rs:14:56
+  --> $DIR/main.rs:14:45
    |
-LL |     let _ = ZStack::new(Alignment::Center, (text("a"), spacer()));
-   |                                                        ^^^^^^^^
+LL |     let _ = ZStack::new(Center, (text("a"), spacer()));
+   |                                             ^^^^^^^^
    |
    = help: a spacer expands along the stack axis and a Z stack has none, so this child is inert; position the layer with `.alignment(..)` on the `zstack`, or use `absolute((..))` for an edge-anchored overlay
 

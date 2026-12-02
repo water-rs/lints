@@ -14,9 +14,9 @@ fn main() {
     // Fires: `Color::p3` — `P3::new`.
     let _ = text("d").border(Color::p3(0.1, 0.5, 0.9), 1.0);
     // Fires: `Into::into` — a bare `.into()` cannot infer its target at an
-    // `impl Into<Color>` parameter (every `Srgb` also has `Into<Srgb>` and
-    // `Into<ResolvedColor>`), so the qualified form is the only one that
-    // type-checks; the `Srgb` already satisfies `Into<Color>`.
+    // `impl IntoPaint` parameter (every `Srgb` also has `Into<Srgb>` and
+    // `Into<WorkingColor>`), so the qualified form is the only one that
+    // type-checks; the `Srgb` already satisfies `IntoPaint<ColorPaint>`.
     let _ = Circle.fill(<Srgb as Into<Color>>::into(Srgb::from_hex("#4CAF50")));
     // Fires: `Into::into` on a `P3` — same erasure, other colorspace.
     let _ = text("e").foreground(<P3 as Into<Color>>::into(P3::new(0.2, 0.3, 0.4)));
@@ -26,8 +26,8 @@ fn main() {
     let _ = Border::new(Color::new(Srgb::new_u8(255, 0, 0)), 2.0);
     // Fires: `Color::from` on a `WithOpacity` — still a colorspace value.
     let _ = text("g").foreground(Color::from(Srgb::new(0.1, 0.2, 0.3).with_opacity(0.4)));
-    // Fires: `Color::new` on a theme token — `Resolvable<Resolved = ResolvedColor>` too.
-    let _ = text("h").foreground(Color::new(theme_color::Accent));
+    // Fires: `Color::new` on a theme token — `Resolvable<Resolved = WorkingColor>` too.
+    let _ = text("h").foreground(Color::new(theme::color::Accent));
     // Fires: `with_opacity` exists on `Srgb` — the chain survives the rewrite.
     let _ = text("i").foreground(Color::srgb_f32(0.1, 0.2, 0.3).with_opacity(0.5));
     // Fires: `Into::into` on the `Color` receiver — a bare `.into()` cannot
@@ -35,7 +35,7 @@ fn main() {
     // `Into<WindowBackgroundInput>`), so only the qualified form compiles;
     // the rewrite drops the whole conversion.
     let _ = text("i").foreground(<Color as Into<Color>>::into(Color::srgb(9, 20, 35)));
-    // Fires: `Avatar::ring` is an `Into<Color>` position too.
+    // Fires: `Avatar::ring` is an `IntoSignal<Color>` position too.
     let _ = avatar("Radia Perlman").ring(Color::srgb(10, 20, 30), 2.0);
     // Fires: the `let` form — the diagnostic lands on the constructor.
     let inline = Color::srgb_f32(0.7, 0.1, 0.2);
@@ -64,14 +64,13 @@ fn main() {
     let _ = wants_color(mixed.clone());
     let _ = text("l").foreground(mixed);
     // Silent: the theme token passes as it is — nothing was erased.
-    let _ = text("m").foreground(theme_color::Accent);
+    let _ = text("m").foreground(theme::color::Accent);
     // Silent: `Srgb::from_hex` passed directly is the remedy, not the bug.
     let _ = text("n").foreground(Srgb::from_hex("#ffffff"));
-    // Silent: `signal_color` already returns a `Color` — a reactive color is
-    // not a colorspace literal the parameter can take.
-    let _ = text("o").foreground(signal_color(Color::red()));
-    // Silent: `Color::red()` is a named color constructor, not a table row.
-    let _ = text("p").foreground(Color::red());
+    // Silent: `Binding<Color>` is a reactive `Color`, not a colorspace literal.
+    let _ = text("o").foreground(Binding::container(Color::srgb(255, 0, 0)));
+    // Silent: `Color::accent()` is a named token constructor, not a table row.
+    let _ = text("p").foreground(Color::accent());
     // Silent: a `Material` background — not a color at all.
     let _ = text("q").background(Material::Regular);
 

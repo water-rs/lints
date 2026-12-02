@@ -18,26 +18,25 @@ use crate::snapshot_get::{get_receiver, is_snapshot_get};
 declare_waterui_lint! {
     /// ### What it does
     ///
-    /// Flags `Signal::get`/`Binding::get` snapshots passed into a call whose
-    /// parameter is bound by a reactive or view trait — `IntoSignal`,
-    /// `IntoComputed`, `IntoSignalF32`, `IntoText`, `IntoLabel`, `View`,
-    /// `ViewBuilder` — whether the `.get()` is the argument itself or carried
-    /// through `format!`, arithmetic, `.into()`, `as` casts, or struct-literal
-    /// fields.
+    /// Flags `Signal::snapshot` calls passed into a call whose parameter is
+    /// bound by a reactive or view trait — `IntoSignal`, `IntoSignalF32`,
+    /// `IntoText`, `IntoLabel`, `View`, `ViewBuilder` — whether the
+    /// `.snapshot()` is the argument itself or carried through `format!`,
+    /// arithmetic, `.into()`, `as` casts, or struct-literal fields.
     ///
     /// ### Why is this bad?
     ///
-    /// `.get()` reads the signal once and yields a plain value; the callee
-    /// subscribes to nothing, so the view is frozen at the value it happened
-    /// to read. `view.opacity(fade.get())` compiles and never animates.
-    /// Handlers, `.map` closures, and tests are unaffected: the lint decides
-    /// from the callee's signature, not from where the `.get()` textually
-    /// sits.
+    /// `.snapshot()` reads the signal once and yields a plain value; the
+    /// callee subscribes to nothing, so the view is frozen at the value it
+    /// happened to read. `view.opacity(fade.snapshot())` compiles and never
+    /// animates. Handlers, `.map` closures, and tests are unaffected: the lint
+    /// decides from the callee's signature, not from where the `.snapshot()`
+    /// textually sits.
     ///
     /// ### Example
     ///
     /// ```rust,ignore
-    /// text("hello").opacity(fade.get())
+    /// text("hello").opacity(fade.snapshot())
     /// ```
     ///
     /// Use instead:
@@ -47,14 +46,14 @@ declare_waterui_lint! {
     /// ```
     pub SIGNAL_GET_IN_VIEW,
     correctness,
-    "a `.get()` snapshot flows into a reactive or view parameter"
+    "a `.snapshot()` snapshot flows into a reactive or view parameter"
 }
 
 /// `text` — the only callee for which `text(format!(..))` can be rewritten as
 /// `text!(..)`, since `text!` produces a `Text` directly.
 const TEXT_FN: &[&str] = &["waterui_text", "text", "text"];
 
-const MESSAGE: &str = "`.get()` reads the signal once; the view will never update";
+const MESSAGE: &str = "`.snapshot()` reads the signal once; the view will never update";
 
 const PASS_SIGNAL_HELP: &str = "pass the signal itself so the view can subscribe to updates";
 

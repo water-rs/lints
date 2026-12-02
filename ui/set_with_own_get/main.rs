@@ -37,38 +37,51 @@ fn main() {
         count: binding(0_i32),
     };
 
-    // Fires: `b.set(b.get() + x)` is the named `add_assign`.
-    count.set(count.get() + 1);
+    // Fires: `b.set(b.snapshot() + x)` is the named `add_assign`.
+    count.set(count.snapshot() + 1);
     // Fires: a different operator, `mul_assign`.
-    count.set(count.get() * 2);
+    count.set(count.snapshot() * 2);
     // Fires: `f64: Mul<Output = f64> + Clone`, `mul_assign`.
-    ratio.set(ratio.get() * 0.5);
-    // Fires: `b.set(!b.get())` on `Binding<bool>` toggles in place.
-    flag.set(!flag.get());
+    ratio.set(ratio.snapshot() * 0.5);
+    // Fires: `b.set(!b.snapshot())` on `Binding<bool>` toggles in place.
+    flag.set(!flag.snapshot());
     // Fires: `&str` is not a `String`, but `String: Extend<&str>` — `append`.
-    name.set(name.get() + "!");
+    name.set(name.snapshot() + "!");
     // Fires: `&String` reaches `Add` as `&str`; the rewrite spells that
     // coercion out as `append(&*suffix)`.
-    name.set(name.get() + &suffix);
+    name.set(name.snapshot() + &suffix);
     // Fires: the operand is an `f64`, so the named method is out and the
     // `AddAssign<f64>` deref-assign through `get_mut` remains.
-    meters.set(meters.get() + 1.0);
+    meters.set(meters.snapshot() + 1.0);
     // Fires: not a bare `get() op x`, so the general `with_mut` rewrite.
-    count.set(count.get().max(0) + 1);
+    count.set(count.snapshot().max(0) + 1);
     // Fires: two reads of the same binding inside one argument.
-    count.set(if count.get() > 3 { 0 } else { count.get() });
+    count.set(if count.snapshot() > 3 {
+        0
+    } else {
+        count.snapshot()
+    });
     // Fires: the receiver is a struct field.
-    state.count.set(state.count.get() + 1);
+    state.count.set(state.count.snapshot() + 1);
 
-    // Silent: the `.get()` is on a different binding.
-    count.set(other.get() + 1);
-    // Silent: no `.get()` in the argument.
+    // Silent: the `.snapshot()` is on a different binding.
+    count.set(other.snapshot() + 1);
+    // Silent: no `.snapshot()` in the argument.
     count.set(5);
     // Silent: already an in-place `get_mut` mutation.
     *count.get_mut() += 1;
     // Silent: already `with_mut`.
     count.with_mut(|v| *v += 1);
+    // Silent: an unrelated `.snapshot()` method on a binding's value or custom type.
+    struct Reader(i32);
+    impl Reader {
+        fn snapshot(&self) -> i32 {
+            self.0
+        }
+    }
+    let reader = Reader(1);
+    count.set(reader.snapshot() + 1);
     // Silent: the read happens outside the `set` argument.
-    let n = count.get();
+    let n = count.snapshot();
     count.set(n + 1);
 }

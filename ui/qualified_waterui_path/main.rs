@@ -27,8 +27,7 @@ fn main() {
     // The prelude already binds these names — the fix is a bare strip.
     let _stack = waterui::layout::stack::vstack((text("a"), text("b")));
 
-    // `row` collides (local fn + the prelude's list `row`) — alias import.
-    let _grid = waterui::layout::row((text("cell"),));
+    let _grid = waterui::layout::grid::GridRow::new((text("cell"),));
     let _typed: waterui::layout::Divider = waterui::layout::Divider;
     let waterui::layout::Divider = _typed;
     let _inline = waterui::text::Text::new("inline");

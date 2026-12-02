@@ -68,12 +68,13 @@ const SPAWN_LOCAL: &[&str] = &["executor_core", "std_on", "spawn_local"];
 
 /// The app entry's signature endpoints — `fn app(Environment) -> App`. Both
 /// names are facade re-exports, so the check is on the defining-crate path:
-/// `Environment` lives in `waterui_core`, `App` in `waterui_internal` (whose
-/// `runtime` module the `waterui` facade re-exports).
+/// `Environment` lives in `waterui_core`, `App` in `waterui_backend_core` /
+/// `waterui_internal` (which `waterui::app::App` re-exports).
 const ENVIRONMENT: &[&str] = &["waterui_core", "foundation", "env", "Environment"];
 const APP_PATHS: &[&[&str]] = &[
-    &["waterui_internal", "runtime", "app", "App"],
-    &["waterui", "runtime", "app", "App"],
+    &["waterui_backend_core", "app", "App"],
+    &["waterui_internal", "app", "App"],
+    &["waterui", "app", "App"],
 ];
 
 const LOCAL_MESSAGE: &str = "this `spawn_local` runs while the app is being constructed, before the runner installs the local executor";

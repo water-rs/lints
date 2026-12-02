@@ -26,7 +26,7 @@ declare_waterui_lint! {
     /// ### What it does
     ///
     /// Flags a function or method whose signature takes `Computed<T>` or
-    /// `&Computed<T>` where `impl IntoComputed<T>` would do. "Public" is
+    /// `&Computed<T>` where `impl IntoSignal<T>` would do. "Public" is
     /// read syntactically — a written qualifier (`pub`, `pub(crate)`,
     /// `pub(super)`, `pub(in ..)`; `pub(self)` counts as private), a member
     /// of a trait carrying one, or an inherent method of a type carrying
@@ -40,7 +40,7 @@ declare_waterui_lint! {
     ///
     /// A `Computed<T>` parameter forces every caller to erase first —
     /// `f(count.map(|v| v * 2).computed())`, `f(Computed::constant(3))` —
-    /// while `impl IntoComputed<T>` accepts any signal and a plain `T`
+    /// while `impl IntoSignal<T>` accepts any signal and a plain `T`
     /// alike and erases once, inside the function. That is the shape every
     /// WaterUI component constructor and modifier already has.
     ///
@@ -53,7 +53,7 @@ declare_waterui_lint! {
     /// Use instead:
     ///
     /// ```rust,ignore
-    /// pub fn gauge(value: impl IntoComputed<f32>) -> impl View {
+    /// pub fn gauge(value: impl IntoSignal<f32>) -> impl View {
     ///     let value = value.into_computed();
     ///     ..
     /// }
@@ -63,14 +63,14 @@ declare_waterui_lint! {
     "a `Computed<T>` parameter where callers could pass any signal"
 }
 
-/// `IntoComputed`'s `use` path, prefixed with the nameable crate root
+/// `IntoSignal`'s `use` path, prefixed with the nameable crate root
 /// (`waterui` or `nami`): `waterui::signal` and `nami::signal` name the same
 /// re-exported `nami::signal` module.
-const INTO_COMPUTED_SUFFIX: &str = "signal::IntoComputed";
+const INTO_SIGNAL_SUFFIX: &str = "signal::IntoSignal";
 
 const PUBLIC_MSG: &str =
     "a public function takes `Computed<T>` where callers would pass any signal";
-const SUGGESTION: &str = "take `impl IntoComputed<T>` and erase inside with `.into_computed()`";
+const SUGGESTION: &str = "take `impl IntoSignal<T>` and erase inside with `.into_computed()`";
 const TRAIT_NOTE: &str = "every implementor of this trait must make the same change";
 const MACRO_NOTE: &str =
     "the body is macro-generated — make the same change in the macro definition";
@@ -225,7 +225,7 @@ impl<'tcx> LateLintPass<'tcx> for ComputedParameter {
     }
 }
 
-/// The `T` to spell inside `IntoComputed<T>`: the written `Computed<T>`/`&Computed<T>`
+/// The `T` to spell inside `IntoSignal<T>`: the written `Computed<T>`/`&Computed<T>`
 /// argument when the signature names `Computed` directly, else the resolved
 /// type's display form (a renamed import or an alias).
 fn inner_text(cx: &LateContext<'_>, written: &rustc_hir::Ty<'_>, inner: Ty<'_>) -> String {
@@ -252,7 +252,7 @@ fn inner_text(cx: &LateContext<'_>, written: &rustc_hir::Ty<'_>, inner: Ty<'_>) 
     format!("{inner}")
 }
 
-/// The `impl IntoComputed` signature spelling — bare `IntoComputed` when
+/// The `impl IntoSignal` signature spelling — bare `IntoSignal` when
 /// the name already resolves to the trait or a `use` can be placed (the
 /// `use` part is pushed onto `parts`); crate-qualified when the bare name
 /// is taken, ambiguous, or unplaceable. A qualified spelling needs no
@@ -261,41 +261,37 @@ fn inner_text(cx: &LateContext<'_>, written: &rustc_hir::Ty<'_>, inner: Ty<'_>) 
 /// `let x = x.into_computed();` always resolves — and a
 /// `use <path> as _;` would be dead code rustc flags `unused_imports`.
 /// `None` when neither `waterui` nor `nami` is nameable.
-fn into_computed_spelling(
+fn into_signal_spelling(
     cx: &LateContext<'_>,
     hir_id: HirId,
     at: BytePos,
     parts: &mut Vec<(Span, String)>,
 ) -> Option<String> {
-    let target = lookup_path_str(
-        cx.tcx,
-        PathNS::Type,
-        &format!("nami::{INTO_COMPUTED_SUFFIX}"),
-    )
-    .first()
-    .copied();
+    let target = lookup_path_str(cx.tcx, PathNS::Type, &format!("nami::{INTO_SIGNAL_SUFFIX}"))
+        .first()
+        .copied();
     let status = bare_status(
         cx,
         hir_id,
         at,
-        Symbol::intern("IntoComputed"),
+        Symbol::intern("IntoSignal"),
         Namespace::TypeNS,
         target,
     );
     match status {
-        Bare::Same => Some("IntoComputed".to_owned()),
+        Bare::Same => Some("IntoSignal".to_owned()),
         Bare::Free => {
-            let use_path = format!("{}::{INTO_COMPUTED_SUFFIX}", binding_krate(cx)?);
+            let use_path = format!("{}::{INTO_SIGNAL_SUFFIX}", binding_krate(cx)?);
             match use_insertion(cx, hir_id, &use_path) {
                 Some((point, before, after)) => {
                     parts.push((point, format!("{before}use {use_path};{after}")));
-                    Some("IntoComputed".to_owned())
+                    Some("IntoSignal".to_owned())
                 }
                 None => Some(use_path),
             }
         }
         Bare::Conflict | Bare::Unknown => {
-            Some(format!("{}::{INTO_COMPUTED_SUFFIX}", binding_krate(cx)?))
+            Some(format!("{}::{INTO_SIGNAL_SUFFIX}", binding_krate(cx)?))
         }
     }
 }
@@ -375,7 +371,7 @@ fn report(cx: &LateContext<'_>, did: LocalDefId, msg: String) {
     }
     // Every rewritten parameter must be a plain `name`/`mut name` binding —
     // `_`, `x @ ..`, `ref x`, or a destructuring pattern has no text to
-    // rebind (a `ref` binding would hold `&impl IntoComputed`, on which the
+    // rebind (a `ref` binding would hold `&impl IntoSignal`, on which the
     // `self` call cannot resolve), so the item stays silent rather than
     // emit a fix that breaks the body.
     let named: Vec<(Symbol, bool)> = match body {
@@ -405,13 +401,13 @@ fn report(cx: &LateContext<'_>, did: LocalDefId, msg: String) {
         msg,
         |diag| {
             let mut parts: Vec<(Span, String)> = Vec::new();
-            if let Some(into_computed) =
-                into_computed_spelling(cx, hir_id, params[0].2.span.lo(), &mut parts)
+            if let Some(into_signal) =
+                into_signal_spelling(cx, hir_id, params[0].2.span.lo(), &mut parts)
             {
                 for &(_, inner, written) in &params {
                     parts.push((
                         written.span,
-                        format!("impl {into_computed}<{}>", inner_text(cx, written, inner)),
+                        format!("impl {into_signal}<{}>", inner_text(cx, written, inner)),
                     ));
                 }
                 if let Some(body) = body {

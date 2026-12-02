@@ -20,7 +20,7 @@ declare_waterui_lint! {
     /// `value` flows through value carriers (`.clone()`, `.to_owned()`,
     /// `.to_string()`, `&`/`*`, a `format!(..)` it is an argument of) into a
     /// parameter bound by a signal-taking trait: `IntoSignal`,
-    /// `IntoComputed`, `IntoSignalF32`, `IntoText`, `IntoLabel`.
+    /// `IntoSignal`, `IntoSignalF32`, `IntoText`, `IntoLabel`.
     ///
     /// ### Why is this bad?
     ///
@@ -53,7 +53,7 @@ declare_lint_pass!(WatchForReactiveValue => [WATCH_FOR_REACTIVE_VALUE]);
 const MESSAGE: &str =
     "this `watch` rebuilds its subtree to update a value the callee already tracks as a signal";
 const READ_LABEL: &str = "reaches a signal-taking parameter here";
-const HELP: &str = "pass the signal itself — `text!(\"{count}\")` for text, or the signal to the `impl IntoComputed` / `IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state";
+const HELP: &str = "pass the signal itself — `text!(\"{count}\")` for text, or the signal to the `impl IntoSignal` / `IntoText` parameter — so only that property updates and the subtree keeps its state";
 
 /// The `HirId`s of every local the parameter pattern binds: one for
 /// `|v|`/`|_v|`, several for a destructure like `|(a, b)|`.

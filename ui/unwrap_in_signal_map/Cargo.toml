@@ -5,8 +5,8 @@ edition = "2024"
 publish = false
 
 [dependencies]
-waterui = { version = "0.4.1", default-features = false }
-waterui-testing = "0.4.1"
+waterui = { version = "0.5.2", default-features = false }
+waterui-testing = "0.5.1"
 
 # `#[cfg(test)]` items and `#[waterui::test]` bodies exist only under `--test`
 # compilation (rustc strips them otherwise), so the fixture's only target is

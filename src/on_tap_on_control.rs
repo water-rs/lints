@@ -11,13 +11,10 @@ use crate::tap_gesture::{control_name, is_tap_call};
 declare_waterui_lint! {
     /// ### What it does
     ///
-    /// Flags `ViewExt` tap-gesture modifiers — `.on_tap(..)`,
-    /// `.on_tap_gesture(..)`, `.on_tap_gesture_count(..)`,
-    /// `.on_tap_haptic(..)`, `.on_tap_haptic_default(..)`, and
+    /// Flags `ViewExt` tap-gesture modifiers — `.on_tap(..)` and
     /// `.gesture(..)` with a `TapGesture` argument — whose receiver is a
     /// control with its own activation: `Button`, `Toggle`, `Slider`,
-    /// `Stepper`, `TextField`, `ListItem`, `Picker`, `NavigationLink`, or
-    /// `Menu`.
+    /// `Stepper`, `TextField`, `Picker`, `NavigationLink`, or `Menu`.
     ///
     /// ### Why is this bad?
     ///
