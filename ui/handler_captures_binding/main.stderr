@@ -48,11 +48,11 @@ warning: this handler captures a reactive handle instead of taking it as `State<
   --> $DIR/main.rs:29:36
    |
 LL |     let mut items: ReactiveList<Entry> = ReactiveList::new();
-   |             ----- captures `items`, a `StateList`
+   |             ----- captures `items`, a `BindingList`
 LL |     let _ = button("clear").action(move || items.clear());
    |                                    ^^^^^^^
    |
-   = help: inject it with `.state(&items)` on the view and take `State(items): State<StateList<T>>` as a handler parameter, so the handler can be a named function
+   = help: inject it with `.state(&items)` on the view and take `State(items): State<BindingList<T>>` as a handler parameter, so the handler can be a named function
 
 warning: this binding has a dedicated constructor
   --> $DIR/main.rs:32:31
@@ -270,12 +270,12 @@ warning: this handler captures a reactive handle instead of taking it as `State<
 LL |             let mut items = self.items.clone();
    |             -----------------------------------
    |             |       |
-   |             |       captures `items`, a `StateList`
+   |             |       captures `items`, a `BindingList`
    |             cloned here only to be captured
 LL |             move || items.clear()
    |             ^^^^^^^
    |
-   = help: delete those `let` lines together with the `move`, then inject it with `.state(&items)` on the view and take `State(items): State<StateList<T>>` as a handler parameter, so the handler can be a named function
+   = help: delete those `let` lines together with the `move`, then inject it with `.state(&items)` on the view and take `State(items): State<BindingList<T>>` as a handler parameter, so the handler can be a named function
 
 warning: 23 warnings emitted
 

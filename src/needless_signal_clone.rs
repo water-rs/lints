@@ -20,7 +20,7 @@ declare_waterui_lint! {
     ///
     /// Flags `x.clone().<method>(..)` where `<method>` is a `SignalExt`
     /// combinator (`map`, `zip`, `select`, `not`, `equal_to`, `computed`,
-    /// `cached`, `with`, …) or an inherent `Binding`/`Computed`/`StateList`
+    /// `cached`, `with`, …) or an inherent `Binding`/`Computed`/`BindingList`
     /// method whose `self` parameter is `&self`.
     ///
     /// ### Why is this bad?
@@ -55,15 +55,15 @@ const SIGNAL_EXT: &[&str] = &["nami", "reactive_core", "ext", "SignalExt"];
 
 /// The signal-handle types whose inherent `&self` methods qualify —
 /// `Binding`'s derived-binding methods (`filter`, `clamp`, `unwrap_or*`,
-/// `then_some`, `mapping`, `negate`, `reverse`, …) and `StateList`'s
+/// `then_some`, `mapping`, `negate`, `reverse`, …) and `BindingList`'s
 /// `&self` readers (`len`, `is_empty`, `get`, `iter`, …) borrow `&self`.
-/// `StateList`'s mutators (`push`, `clear`, …) take `&mut self` and keep a
+/// `BindingList`'s mutators (`push`, `clear`, …) take `&mut self` and keep a
 /// `.clone()` untouched. `Computed` has no inherent `&self` methods today;
 /// the entry keeps the detection honest if it grows one.
 const INHERENT_HOMES: &[&[&str]] = &[
     BINDING,
     COMPUTED,
-    &["nami", "data", "collection", "StateList"],
+    &["nami", "data", "collection", "BindingList"],
 ];
 
 /// `did`'s first parameter is `&self` — not `self`, `&mut self`, or absent.

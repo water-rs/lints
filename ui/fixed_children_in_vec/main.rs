@@ -11,7 +11,7 @@
 
 use waterui::Identifiable;
 use waterui::prelude::*;
-use waterui::reactive::collection::StateList as ReactiveList;
+use waterui::reactive::collection::BindingList as ReactiveList;
 
 #[derive(Identifiable, Clone, Copy)]
 struct Item(#[id] u32);

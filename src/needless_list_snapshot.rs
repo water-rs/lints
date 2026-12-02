@@ -13,17 +13,17 @@ use crate::list::snapshot_receiver;
 declare_waterui_lint! {
     /// ### What it does
     ///
-    /// Flags a `list.snapshot()` (`nami::reactive::collection::StateList`)
-    /// whose result feeds exactly one operation `StateList` exposes itself:
+    /// Flags a `list.snapshot()` (`nami::reactive::collection::BindingList`)
+    /// whose result feeds exactly one operation `BindingList` exposes itself:
     /// `.len()`, `.is_empty()`, `.get(i).cloned()`, `.first().cloned()`,
     /// `.into_iter()`, or a `for` loop head.
     ///
     /// ### Why is this bad?
     ///
     /// For the reads, `snapshot()` clones the whole vector to answer what
-    /// `StateList` answers directly — a length, one element — and the
-    /// `StateList` method is the spelling. For `into_iter` and a `for` head,
-    /// `StateList` iterates directly (`StateList::iter` returns the same owned
+    /// `BindingList` answers directly — a length, one element — and the
+    /// `BindingList` method is the spelling. For `into_iter` and a `for` head,
+    /// `BindingList` iterates directly (`BindingList::iter` returns the same owned
     /// `vec::IntoIter<T>`), so writing out the snapshot is noise. A
     /// `let`-bound, mutated, returned, or otherwise retained snapshot is
     /// the reader holding a stable copy on purpose and stays silent.
@@ -45,23 +45,23 @@ declare_waterui_lint! {
     /// ### Known problems
     ///
     /// `snapshot().iter()` is not flagged: `[T]::iter` yields `&T` while
-    /// `StateList::iter` yields owned `T`, so no rewrite is type-preserving.
+    /// `BindingList::iter` yields owned `T`, so no rewrite is type-preserving.
     pub NEEDLESS_LIST_SNAPSHOT,
     style,
-    "a `snapshot()` consumed by an operation `StateList` exposes directly"
+    "a `snapshot()` consumed by an operation `BindingList` exposes directly"
 }
 
 declare_lint_pass!(NeedlessListSnapshot => [NEEDLESS_LIST_SNAPSHOT]);
 
 const COPY_MESSAGE: &str =
-    "this `snapshot` copies the list to read what `StateList` exposes directly";
+    "this `snapshot` copies the list to read what `BindingList` exposes directly";
 const ITER_MESSAGE: &str =
-    "`StateList` iterates directly; `snapshot()` before the loop is spelled out";
-const SUGGESTION_LABEL: &str = "use the `StateList` method";
+    "`BindingList` iterates directly; `snapshot()` before the loop is spelled out";
+const SUGGESTION_LABEL: &str = "use the `BindingList` method";
 
 /// `ty` is `Option<&T>` over an element — the shape `Vec::get`/`Vec::first`
 /// hand `.cloned()`. A ranged `get` yields `Option<&[T]>`, which
-/// `StateList::get` cannot spell.
+/// `BindingList::get` cannot spell.
 fn is_option_ref(cx: &LateContext<'_>, ty: Ty<'_>) -> bool {
     let TyKind::Adt(def, args) = ty.kind() else {
         return false;
@@ -122,10 +122,10 @@ impl<'tcx> LateLintPass<'tcx> for NeedlessListSnapshot {
             let mut applicability = Applicability::MachineApplicable;
             let list = snippet_with_applicability(cx, list.span, "..", &mut applicability);
             // `for x in list.iter()` for every receiver shape —
-            // `StateList::iter(&self)` returns the owned `vec::IntoIter<T>`,
+            // `BindingList::iter(&self)` returns the owned `vec::IntoIter<T>`,
             // so the borrow ends at the call and the body may still move,
-            // reassign, or `&mut`-borrow the receiver. `&StateList`/`&mut
-            // StateList` and `Rc<StateList>` receivers auto-ref at the call, so
+            // reassign, or `&mut`-borrow the receiver. `&BindingList`/`&mut
+            // BindingList` and `Rc<BindingList>` receivers auto-ref at the call, so
             // the same text applies.
             report(
                 cx,
@@ -146,7 +146,7 @@ impl<'tcx> LateLintPass<'tcx> for NeedlessListSnapshot {
         let name = segment.ident.name.as_str();
         // `x.snapshot().get(i).cloned()` / `x.snapshot().first().cloned()` —
         // only the `.cloned()` turns the borrowed `Option<&T>` into the
-        // `Option<T>` `StateList::get` returns; a bare `get`/`first` reads
+        // `Option<T>` `BindingList::get` returns; a bare `get`/`first` reads
         // the snapshot by reference and stays silent.
         if name == "cloned" && args.is_empty() {
             let Some((list, index)) = snapshot_option_ref(cx, typeck, receiver) else {
@@ -170,8 +170,8 @@ impl<'tcx> LateLintPass<'tcx> for NeedlessListSnapshot {
         let (method, message) = match name {
             "len" | "is_empty" if args.is_empty() => (name, COPY_MESSAGE),
             // `into_iter` is `vec::IntoIter<T>` either way, and `iter()` is
-            // the `StateList` spelling. `snapshot().iter()` stays silent —
-            // `[T]::iter` yields `&T` while `StateList::iter` yields `T`.
+            // the `BindingList` spelling. `snapshot().iter()` stays silent —
+            // `[T]::iter` yields `&T` while `BindingList::iter` yields `T`.
             "into_iter" if args.is_empty() => ("iter", ITER_MESSAGE),
             _ => return,
         };

@@ -102,7 +102,7 @@ declare_lint_pass!(StateCreatedInRebuiltScope => [
 
 /// Free functions and inherent associated functions that construct fresh
 /// reactive state: `binding(..)`, `Binding::container`/`custom`, the
-/// `impl_binding!` typed constructors, `Container::new`, and `StateList::new`.
+/// `impl_binding!` typed constructors, `Container::new`, and `BindingList::new`.
 const STATE_CTORS: &[&[&str]] = &[
     &["nami", "reactive_core", "binding", "binding"],
     &["nami", "reactive_core", "binding", "Binding", "container"],
@@ -117,11 +117,11 @@ const STATE_CTORS: &[&[&str]] = &[
     &["nami", "reactive_core", "binding", "Binding", "f64"],
     &["nami", "reactive_core", "binding", "Binding", "bool"],
     &["nami", "reactive_core", "binding", "Container", "new"],
-    &["nami", "data", "collection", "StateList", "new"],
+    &["nami", "data", "collection", "BindingList", "new"],
 ];
 
 /// Trait constructors that produce fresh reactive state when the result type
-/// is a state type: `Binding::default()`, `StateList::from(vec)`, or
+/// is a state type: `Binding::default()`, `BindingList::from(vec)`, or
 /// `value.into()` into one. The impl's method normalizes onto the trait item
 /// through `implemented_trait_item`.
 const CONVERSION_CTORS: &[&[&str]] = &[
@@ -134,13 +134,13 @@ const CONVERSION_CTORS: &[&[&str]] = &[
 const STATE_TYPES: &[&[&str]] = &[
     &["nami", "reactive_core", "binding", "Binding"],
     &["nami", "reactive_core", "binding", "Container"],
-    &["nami", "data", "collection", "StateList"],
+    &["nami", "data", "collection", "BindingList"],
 ];
 
 const REBUILT_MSG: &str = "reactive state created inside a scope that is rebuilt on every change";
 const ROW_MSG: &str = "reactive state created inside a row builder";
 const CTOR_LABEL: &str =
-    "this `Binding`/`StateList` is recreated — and reset — each time the closure runs";
+    "this `Binding`/`BindingList` is recreated — and reset — each time the closure runs";
 const REBUILT_SCOPE_LABEL: &str = "this closure runs again whenever the watched value changes";
 const ROW_SCOPE_LABEL: &str = "this closure runs again each time the row is rebuilt";
 const REBUILT_HELP: &str = "own the state one level up — in the enclosing body or the component — and move it into the closure";

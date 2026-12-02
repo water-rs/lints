@@ -35,7 +35,7 @@ LL | |         vstack((text(items.len().to_string()),))
 LL | |     });
    | |______^
    |
-   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
+   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::BindingList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
    = note: `#[warn(watch_over_collection)]` on by default
 
 warning: this `watch` rebuilds every row whenever the collection changes
@@ -46,7 +46,7 @@ LL |     let _ = Dynamic::watch(names, |names| vstack((text(names.len().to_strin
    |                            |
    |                            `Vec<Item>` is a collection — `watch` replaces the whole subtree on every change
    |
-   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
+   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::BindingList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
 
 warning: this `watch` rebuilds every row whenever the collection changes
   --> $DIR/main.rs:36:13
@@ -56,7 +56,7 @@ LL |     let _ = watch(items.clone(), render);
    |                   |
    |                   `Vec<Item>` is a collection — `watch` replaces the whole subtree on every change
    |
-   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
+   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::BindingList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
 
 warning: this `watch` rebuilds every row whenever the collection changes
   --> $DIR/main.rs:38:13
@@ -66,7 +66,7 @@ LL |     let _ = watch(fixed, |fixed| text(fixed.len().to_string()));
    |                   |
    |                   `[i32; 3]` is a collection — `watch` replaces the whole subtree on every change
    |
-   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::StateList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
+   = help: render a changing set of views over a reactive collection: `VStack::for_each(list, |item| ..)`, `List::for_each`, or `HStack::for_each` with `reactive::collection::BindingList<T>` (items `Identifiable`), or `SignalCollection::new(signal)` for a set derived from a signal
 
 warning: 6 warnings emitted
 

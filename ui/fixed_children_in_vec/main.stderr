@@ -1,31 +1,31 @@
-warning: a `StateList` seeded by a push loop
+warning: a `BindingList` seeded by a push loop
   --> $DIR/main.rs:45:5
    |
 LL |       let mut list: ReactiveList<Item> = ReactiveList::new();
-   |       ------------------------------------------------------- the `StateList` is created empty here
+   |       ------------------------------------------------------- the `BindingList` is created empty here
 LL | /     for i in items {
 LL | |         list.push(i);
 LL | |     }
    | |_____^
    |
-   = help: `StateList::from(vec)` seeds in one move; map first, then convert: `StateList::from(items.into_iter().map(f).collect::<Vec<_>>())`
+   = help: `BindingList::from(vec)` seeds in one move; map first, then convert: `BindingList::from(items.into_iter().map(f).collect::<Vec<_>>())`
 note: the lint level is defined here
   --> $DIR/main.rs:10:9
    |
 LL | #![warn(push_loop_seed)]
    |         ^^^^^^^^^^^^^^
 
-warning: a `StateList` seeded by a push loop
+warning: a `BindingList` seeded by a push loop
   --> $DIR/main.rs:52:5
    |
 LL |       let mut other: ReactiveList<Item> = ReactiveList::new();
-   |       -------------------------------------------------------- the `StateList` is created empty here
+   |       -------------------------------------------------------- the `BindingList` is created empty here
 LL | /     for i in &more {
 LL | |         other.push(*i);
 LL | |     }
    | |_____^
    |
-   = help: `StateList::from(vec)` seeds in one move; map first, then convert: `StateList::from(items.into_iter().map(f).collect::<Vec<_>>())`
+   = help: `BindingList::from(vec)` seeds in one move; map first, then convert: `BindingList::from(items.into_iter().map(f).collect::<Vec<_>>())`
 
 warning: a fixed set of children as `vec!`
   --> $DIR/main.rs:21:20
