@@ -244,6 +244,10 @@ name = "thread_sleep_in_test"
 path = "ui/thread_sleep_in_test/main.rs"
 
 [[example]]
+name = "typed_binding_constructor"
+path = "ui/typed_binding_constructor/main.rs"
+
+[[example]]
 name = "unwrap_in_signal_map"
 path = "ui/unwrap_in_signal_map/main.rs"
 

@@ -82,7 +82,7 @@ fn main() {
     }
     let _mac_seed = Binding::container(def_string!());
     let _mac_pin: Binding<String> = _mac_seed;
-    // Silent — `0` is a literal seed, not a `Default` call.
+    // Silent — `0` is a literal seed; `typed_binding_constructor`'s case.
     let _zero: Binding<i32> = binding(0);
     // Silent — `false` likewise.
     let _flag: Binding<bool> = binding(false);

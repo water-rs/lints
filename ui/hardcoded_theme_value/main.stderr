@@ -1,3 +1,16 @@
+warning: this binding has a dedicated constructor
+  --> $DIR/main.rs:18:31
+   |
+LL |     let flag: Binding<bool> = binding(true);
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(typed_binding_constructor)]` on by default
+help: use `Binding::bool`
+   |
+LL -     let flag: Binding<bool> = binding(true);
+LL +     let flag = Binding::bool(true);
+   |
+
 warning: this parameter takes `impl Into<Color>`; pass the colorspace value
   --> $DIR/main.rs:22:30
    |
@@ -123,5 +136,5 @@ LL -     Color::srgb(1, 2, 3)
 LL +     Color::srgb_hex("#010203")
    |
 
-warning: 13 warnings emitted
+warning: 14 warnings emitted
 

@@ -11,7 +11,7 @@ use rustc_hir::def_id::DefId;
 use rustc_hir::{BinOpKind, BorrowKind, Expr, ExprKind, HirId, Mutability, Node, Path, QPath};
 use rustc_lint::LateContext;
 use rustc_middle::ty::adjustment::{Adjust, AutoBorrow, AutoBorrowMutability};
-use rustc_middle::ty::{Ty, TyKind, TypeVisitableExt, TypeckResults};
+use rustc_middle::ty::{FloatTy, IntTy, Ty, TyKind, TypeVisitableExt, TypeckResults, UintTy};
 use rustc_span::symbol::Symbol;
 use rustc_span::{BytePos, Pos, Span, sym};
 
@@ -34,11 +34,10 @@ pub(crate) const BINDING_GET_MUT: &[&str] =
 pub(crate) const BINDING_WITH_MUT: &[&str] =
     &["nami", "reactive_core", "binding", "Binding", "with_mut"];
 
-/// `nami`'s generic binding constructors — `binding(..)`, `Binding::new(..)`,
-/// and `Binding::container(..)` — as `LateContext::get_def_path` segments.
+/// `nami`'s generic binding constructors — `binding(..)` and
+/// `Binding::container(..)` — as `LateContext::get_def_path` segments.
 pub(crate) const GENERIC_CTORS: &[&[&str]] = &[
     &["nami", "reactive_core", "binding", "binding"],
-    &["nami", "reactive_core", "binding", "Binding", "new"],
     &["nami", "reactive_core", "binding", "Binding", "container"],
 ];
 
@@ -184,6 +183,25 @@ pub(crate) fn extend_accepts<'tcx>(
     };
     implements_trait(cx, value_ty, extend, &[ele_ty.into()])
         && implements_trait(cx, value_ty, clone, &[])
+}
+
+/// The dedicated `Binding::<t>` constructor `nami` gives a primitive `T` —
+/// `typed_binding_constructor`'s rewrite and the shape
+/// `default_binding_constructor` leaves to it; `None` for a type `nami`
+/// gives no such constructor.
+pub(crate) fn dedicated_ctor(ty: Ty<'_>) -> Option<&'static str> {
+    Some(match *ty.kind() {
+        TyKind::Uint(UintTy::U32) => "u32",
+        TyKind::Uint(UintTy::U64) => "u64",
+        TyKind::Uint(UintTy::Usize) => "usize",
+        TyKind::Int(IntTy::I32) => "i32",
+        TyKind::Int(IntTy::I64) => "i64",
+        TyKind::Int(IntTy::Isize) => "isize",
+        TyKind::Float(FloatTy::F32) => "f32",
+        TyKind::Float(FloatTy::F64) => "f64",
+        TyKind::Bool => "bool",
+        _ => return None,
+    })
 }
 
 /// The crate root a suggestion can spell `Binding` through — `waterui` when

@@ -174,6 +174,7 @@ mod task_handle_dropped;
 mod text_key;
 mod thread_sleep;
 mod thread_sleep_in_test;
+mod typed_binding_constructor;
 mod unwrap_in_signal_map;
 mod verbatim_text_literal;
 mod watch;
@@ -240,6 +241,7 @@ const LINTS: &[&LintInfo] = &[
     &tappable_without_role::LINT_INFO,
     &task_handle_dropped::LINT_INFO,
     &thread_sleep_in_test::LINT_INFO,
+    &typed_binding_constructor::LINT_INFO,
     &unwrap_in_signal_map::LINT_INFO,
     &verbatim_text_literal::LINT_INFO,
     &watch_for_reactive_value::LINT_INFO,
@@ -429,6 +431,9 @@ pub fn register_lints(sess: &rustc_session::Session, lint_store: &mut LintStore)
     }));
     lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(thread_sleep_in_test::ThreadSleepInTest::default())
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(typed_binding_constructor::TypedBindingConstructor)
     }));
     lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(unwrap_in_signal_map::UnwrapInSignalMap::default())
