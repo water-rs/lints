@@ -1,8 +1,8 @@
-warning: this `snapshot` copies the list to read what `StateList` exposes directly
+warning: this `snapshot` copies the list to read what `BindingList` exposes directly
   --> $DIR/main.rs:26:13
    |
 LL |     let _ = list.snapshot().len();
-   |             ^^^^^^^^^^^^^^^^^^^^^ help: use the `StateList` method: `list.len()`
+   |             ^^^^^^^^^^^^^^^^^^^^^ help: use the `BindingList` method: `list.len()`
    |
 note: the lint level is defined here
   --> $DIR/main.rs:8:9
@@ -10,47 +10,47 @@ note: the lint level is defined here
 LL | #![warn(needless_list_snapshot)]
    |         ^^^^^^^^^^^^^^^^^^^^^^
 
-warning: `StateList` iterates directly; `snapshot()` before the loop is spelled out
+warning: `BindingList` iterates directly; `snapshot()` before the loop is spelled out
   --> $DIR/main.rs:29:14
    |
 LL |     for x in list.snapshot() {
-   |              ^^^^^^^^^^^^^^^ help: use the `StateList` method: `list.iter()`
+   |              ^^^^^^^^^^^^^^^ help: use the `BindingList` method: `list.iter()`
 
-warning: this `snapshot` copies the list to read what `StateList` exposes directly
+warning: this `snapshot` copies the list to read what `BindingList` exposes directly
   --> $DIR/main.rs:38:13
    |
 LL |     let _ = list.snapshot().len();
-   |             ^^^^^^^^^^^^^^^^^^^^^ help: use the `StateList` method: `list.len()`
+   |             ^^^^^^^^^^^^^^^^^^^^^ help: use the `BindingList` method: `list.len()`
 
-warning: this `snapshot` copies the list to read what `StateList` exposes directly
+warning: this `snapshot` copies the list to read what `BindingList` exposes directly
   --> $DIR/main.rs:40:13
    |
 LL |     let _ = list.snapshot().is_empty();
-   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the `StateList` method: `list.is_empty()`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the `BindingList` method: `list.is_empty()`
 
-warning: this `snapshot` copies the list to read what `StateList` exposes directly
+warning: this `snapshot` copies the list to read what `BindingList` exposes directly
   --> $DIR/main.rs:42:13
    |
 LL |     let _ = list.snapshot().get(1).cloned();
-   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the `StateList` method: `list.get(1)`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the `BindingList` method: `list.get(1)`
 
-warning: this `snapshot` copies the list to read what `StateList` exposes directly
+warning: this `snapshot` copies the list to read what `BindingList` exposes directly
   --> $DIR/main.rs:44:13
    |
 LL |     let _ = list.snapshot().first().cloned();
-   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the `StateList` method: `list.get(0)`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the `BindingList` method: `list.get(0)`
 
-warning: `StateList` iterates directly; `snapshot()` before the loop is spelled out
+warning: `BindingList` iterates directly; `snapshot()` before the loop is spelled out
   --> $DIR/main.rs:46:13
    |
 LL |     let _ = list.snapshot().into_iter();
-   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the `StateList` method: `list.iter()`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use the `BindingList` method: `list.iter()`
 
-warning: `StateList` iterates directly; `snapshot()` before the loop is spelled out
+warning: `BindingList` iterates directly; `snapshot()` before the loop is spelled out
   --> $DIR/main.rs:50:14
    |
 LL |     for x in list.snapshot() {
-   |              ^^^^^^^^^^^^^^^ help: use the `StateList` method: `list.iter()`
+   |              ^^^^^^^^^^^^^^^ help: use the `BindingList` method: `list.iter()`
 
 warning: 8 warnings emitted
 

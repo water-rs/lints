@@ -16,7 +16,7 @@
 #![warn(manual_list_mutation)]
 
 use waterui::Identifiable;
-use waterui::reactive::collection::StateList as ReactiveList;
+use waterui::reactive::collection::BindingList as ReactiveList;
 
 #[derive(Identifiable, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct Item(#[id] u32);

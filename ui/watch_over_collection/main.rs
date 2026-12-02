@@ -4,7 +4,7 @@
 
 use waterui::Identifiable;
 use waterui::prelude::*;
-use waterui::reactive::collection::StateList as ReactiveList;
+use waterui::reactive::collection::BindingList as ReactiveList;
 
 #[derive(Identifiable, Clone)]
 struct Item {
@@ -46,7 +46,7 @@ fn main() {
     let _ = watch(name, |name| text(name.len().to_string()));
     // Silent — `Option<Item>` is not a collection.
     let _ = watch(selected, |selected| text(selected.is_some().to_string()));
-    // Silent — `VStack::for_each` over a reactive `StateList` is the remedy, not a `watch`.
+    // Silent — `VStack::for_each` over a reactive `BindingList` is the remedy, not a `watch`.
     let _ = VStack::for_each(list, |item| text(item.id.to_string()));
     // Silent — `map` on a signal is not `watch`.
     let _ = count.map(|_| vec![1]);

@@ -99,17 +99,17 @@ const STACK_CTORS: &[&[&str]] = &[
     &["waterui_layout", "stack", "zstack", "ZStack", "new"],
 ];
 
-/// `nami::data::collection::StateList::new`.
-const LIST_NEW: &[&str] = &["nami", "data", "collection", "StateList", "new"];
+/// `nami::data::collection::BindingList::new`.
+const LIST_NEW: &[&str] = &["nami", "data", "collection", "BindingList", "new"];
 
-/// `nami::data::collection::StateList::push`.
-const LIST_PUSH: &[&str] = &["nami", "data", "collection", "StateList", "push"];
+/// `nami::data::collection::BindingList::push`.
+const LIST_PUSH: &[&str] = &["nami", "data", "collection", "BindingList", "push"];
 
 const VEC_MSG: &str = "a fixed set of children as `vec!`";
 const VEC_HELP: &str = "use a tuple for a fixed set of children";
-const SEED_MSG: &str = "a `StateList` seeded by a push loop";
-const SEED_LET_LABEL: &str = "the `StateList` is created empty here";
-const SEED_HELP: &str = "`StateList::from(vec)` seeds in one move; map first, then convert: `StateList::from(items.into_iter().map(f).collect::<Vec<_>>())`";
+const SEED_MSG: &str = "a `BindingList` seeded by a push loop";
+const SEED_LET_LABEL: &str = "the `BindingList` is created empty here";
+const SEED_HELP: &str = "`BindingList::from(vec)` seeds in one move; map first, then convert: `BindingList::from(items.into_iter().map(f).collect::<Vec<_>>())`";
 
 /// The expression of a single-expression block — `{ e }`, `{ e; }`, nested
 /// single-expression blocks, drop-temps peeled. `None` for any other shape:

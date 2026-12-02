@@ -9,7 +9,7 @@
 
 use waterui::Identifiable;
 use waterui::prelude::*;
-use waterui::reactive::collection::StateList as ReactiveList;
+use waterui::reactive::collection::BindingList as ReactiveList;
 use waterui::widget::condition::when;
 
 #[derive(Identifiable, Clone)]

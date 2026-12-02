@@ -66,7 +66,10 @@ declare_lint_pass!(HandlerCapturesBinding => [HANDLER_CAPTURES_BINDING]);
 const CAPTURED_HANDLES: &[(&[&str], &str)] = &[
     (BINDING, "Binding"),
     (COMPUTED, "Computed"),
-    (&["nami", "data", "collection", "StateList"], "StateList"),
+    (
+        &["nami", "data", "collection", "BindingList"],
+        "BindingList",
+    ),
 ];
 
 /// The `CAPTURED_HANDLES` name of `ty` — references peeled — or `None` for
