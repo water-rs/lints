@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-nami = "0.13.0"
+nami = "0.14"
 waterui = { version = "0.5.2", default-features = false }
 
 [[bin]]
