@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 waterui = { version = "0.5.2", default-features = false, features = ["list"] }
-nami = "0.13.0"
+nami = "0.14"
 
 [[bin]]
 name = "qualified_waterui_path"

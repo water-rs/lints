@@ -22,7 +22,7 @@ toml = "1.1"
 
 [dev-dependencies]
 dylint_testing = "6.4.0"
-nami = "0.13.0"
+nami = "0.14"
 num-traits = "0.2.19"
 waterui = { version = "0.5.2", default-features = false, features = ["image", "gpu", "avatar", "list", "menu", "navigation", "picker", "slider", "snackbar", "stepper", "text-field", "toggle"] }
 waterui-testing = "0.5.1"
@@ -273,9 +273,6 @@ rustc_private = true
 # Follow waterui's `main` branch (`Cargo.lock` records exact commits) until
 # the 0.6.0 release cuts to crates.io.
 [patch.crates-io]
-nami = { git = "https://github.com/water-rs/nami", branch = "main" }
-nami-core = { git = "https://github.com/water-rs/nami", branch = "main" }
-nami-derive = { git = "https://github.com/water-rs/nami", branch = "main" }
 suiteki = { git = "https://github.com/water-rs/suiteki", branch = "main" }
 shaderloom = { git = "https://github.com/water-rs/shaderloom", branch = "main" }
 
